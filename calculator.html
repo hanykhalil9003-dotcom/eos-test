@@ -959,4 +959,20 @@ KEYS.forEach(([k,one])=>{const o=$(k);if(!o)return;origs[k]=o;o.style.display='n
  const fs=[['','حجم الخط']].concat([8,9,10,11,12,13,14,15,16,18,20,22,24,28,32].map(x=>[String(x),x+'']));
  tb.appendChild(sel(FONTS.map((f,i)=>[i?f[0]:'',i?f[1]:'نوع الخط']).filter((f,i)=>i!=6),'نوع الخط',v=>{if(v)cmd(k,'fontName',v)}));
  tb.appendChild(sel(fs,'حجم الخط (pt)',v=>{if(v){window._rtPt=+v;cmd(k,'fontSize','7')}}));
- tb.appendChild(btn('A▲','تكبير الخط',()=>stepSize(k,1)));tb.appendChild(btn('A▼','تصغير الخط',()=>stepSize(k,-1)));tb.appendChild(btn('<b>B</b>','غامق',()=>cmd(k,'bold')));tb.appendChild(btn('<i>I</i>','ما
+ tb.appendChild(btn('A▲','تكبير الخط',()=>stepSize(k,1)));tb.appendChild(btn('A▼','تصغير الخط',()=>stepSize(k,-1)));tb.appendChild(btn('<b>B</b>','غامق',()=>cmd(k,'bold')));tb.appendChild(btn('<i>I</i>','مائل',()=>cmd(k,'italic')));tb.appendChild(btn('<u>U</u>','تحته خط',()=>cmd(k,'underline')));tb.appendChild(btn('<s>S</s>','يتوسطه خط',()=>cmd(k,'strikeThrough')));tb.appendChild(btn('x<sub>2</sub>','نص سفلي',()=>cmd(k,'subscript')));tb.appendChild(btn('x<sup>2</sup>','نص علوي',()=>cmd(k,'superscript')));const hl=document.createElement('input');hl.type='color';hl.value='#ffff00';hl.title='تمييز النص (تظليل)';hl.oninput=()=>cmd(k,'hiliteColor',hl.value);tb.appendChild(hl);
+ const col=document.createElement('input');col.type='color';col.value='#000000';col.title='لون الخط';col.oninput=()=>cmd(k,'foreColor',col.value);tb.appendChild(col);tb.appendChild(sep());
+ tb.appendChild(btn('⇥','محاذاة لليمين',()=>cmd(k,'justifyRight')));tb.appendChild(btn('≡','توسيط',()=>cmd(k,'justifyCenter')));tb.appendChild(btn('⇤','محاذاة لليسار',()=>cmd(k,'justifyLeft')));tb.appendChild(btn('☰','ضبط (توزيع)',()=>cmd(k,'justifyFull')));tb.appendChild(sep());
+ tb.appendChild(sel([['','تباعد الأسطر'],['1','1.0'],['1.15','1.15'],['1.3','1.3'],['1.5','1.5'],['2','2.0']],'تباعد الأسطر',v=>{if(v){eds[k].style.lineHeight=v;sync(k)}}));
+ tb.appendChild(btn('⇥|','زيادة المسافة البادئة',()=>{const e=eds[k];e.style.paddingRight=Math.min(160,(parseFloat(e.style.paddingRight)||0)+30)+'px';sync(k)}));tb.appendChild(btn('|⇤','تقليل المسافة البادئة',()=>{const e=eds[k];const v=(parseFloat(e.style.paddingRight)||0)-30;e.style.paddingRight=v>0?v+'px':'';sync(k)}));tb.appendChild(btn('¶◀','اتجاه النص من اليمين لليسار',()=>{eds[k].style.direction='rtl';sync(k)}));tb.appendChild(btn('▶¶','اتجاه النص من اليسار لليمين',()=>{eds[k].style.direction='ltr';sync(k)}));const sh=document.createElement('input');sh.type='color';sh.value='#fff2cc';sh.title='تظليل الفقرة (خلفية)';sh.oninput=()=>{eds[k].style.backgroundColor=sh.value;sync(k)};tb.appendChild(sh);tb.appendChild(btn('▢','حدود حول الفقرة (تشغيل/إيقاف)',()=>{const e=eds[k];e.style.border=(e.style.borderStyle&&e.style.borderStyle!='none')?'':'1px solid #000';sync(k)}));tb.appendChild(btn('✕ ظل','مسح التظليل',()=>{eds[k].style.backgroundColor='';sync(k)}));tb.appendChild(sep());
+ tb.appendChild(btn('• ≡','قائمة نقطية',()=>cmd(k,'insertUnorderedList')));tb.appendChild(btn('1.','قائمة مرقمة',()=>cmd(k,'insertOrderedList')));tb.appendChild(sep());
+ tb.appendChild(btn('↶','تراجع',()=>cmd(k,'undo')));tb.appendChild(btn('↷','إعادة',()=>cmd(k,'redo')));
+ tb.appendChild(btn('✕ تنسيق','مسح التنسيق',()=>{const ed=eds[k];ed.innerHTML=esc(norm(ed.innerText));ed.style.cssText='';sync(k)}));
+ const ed=document.createElement('div');ed.className='rte';ed.contentEditable='true';ed.dir='rtl';eds[k]=ed;
+ ed.addEventListener('input',()=>sync(k));
+ ed.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+ ed.addEventListener('keydown',e=>{if(one&&e.key=='Enter')e.preventDefault()});
+ w.appendChild(tb);w.appendChild(ed);o.parentNode.insertBefore(w,o.nextSibling);load(k)});
+setInterval(()=>{for(const k in eds){if(document.activeElement===eds[k]||eds[k].contains(document.activeElement))continue;const want=norm(origs[k].value);if(norm(eds[k].innerText)!==want||(F[k]&&norm(F[k].p)==want&&rootS(eds[k])!==(F[k].rs||'')))load(k)}},800);
+setTimeout(()=>{for(const k in eds)load(k);if(window.FIN)FIN.r()},300);
+})();</script>
+</body></html>
