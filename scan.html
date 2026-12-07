@@ -302,7 +302,7 @@ function cw(t,a){var t2=t*t,t3=t2*t;a[0]=-0.5*t3+t2-0.5*t;a[1]=1.5*t3-2.5*t2+1;a
 function warp(src,q){
 var W=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),H=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
 var rr=Math.max(W,H)/Math.min(W,H);if(Math.abs(rr-A4)/A4<0.06){if(W<=H)W=H/A4;else H=W/A4;}
-var s=Math.min(1,MAXOUT/Math.max(W,H));W=Math.max(50,Math.round(W*s));H=Math.max(50,Math.round(H*s));
+var s=Math.min(2,MAXOUT/Math.max(W,H));W=Math.max(50,Math.round(W*s));H=Math.max(50,Math.round(H*s));
 var hh=solveH(q,[[0,0],[W,0],[W,H],[0,H]]),out=mk(W,H),ox=out.getContext('2d'),od=ox.createImageData(W,H),o=od.data;
 var sc=src.getContext('2d'),sd=sc.getImageData(0,0,src.width,src.height).data,sw=src.width,sh=src.height;
 var x,y,p=0,ax=new Float32Array(4),ay=new Float32Array(4),xs=new Int32Array(4),ys=new Int32Array(4);
@@ -402,6 +402,23 @@ o[p]=sm/wt}}
 return o;
 }
 function gblur(a,w,h,r){return boxBlurGray(boxBlurGray(boxBlurGray(a,w,h,r),w,h,r),w,h,r)}
+function despeckle(d,w,h){
+var n=w*h,Mx=Math.max(w,h),ink=new Uint8Array(n),i,x,y;
+for(i=0;i<n;i++)ink[i]=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])<150?1:0;
+var lab=new Int32Array(n),stack=new Int32Array(n),areas=[0],bb=[null],nc=0,maxA=Math.max(6,Math.round(6*Math.pow(Mx/2500,2))),R=Math.max(6,Math.round(Mx/220));
+for(i=0;i<n;i++){if(ink[i]&&!lab[i]){nc++;var sp=0,cnt=0,x0=w,x1=0,y0=h,y1=0;stack[sp++]=i;lab[i]=nc;
+while(sp){var q=stack[--sp],qx=q%w,qy=(q-qx)/w;cnt++;if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qy<y0)y0=qy;if(qy>y1)y1=qy;
+for(var dy=-1;dy<=1;dy++){var ny=qy+dy;if(ny<0||ny>=h)continue;for(var dx=-1;dx<=1;dx++){var nx=qx+dx;if(nx<0||nx>=w)continue;var nq=ny*w+nx;if(ink[nq]&&!lab[nq]){lab[nq]=nc;stack[sp++]=nq}}}}
+areas.push(cnt);bb.push([x0,y0,x1,y1])}}
+var removed=0;
+for(var c=1;c<=nc;c++){if(areas[c]>maxA)continue;var b=bb[c],near=false;
+var ya=Math.max(0,b[1]-R),yb=Math.min(h-1,b[3]+R),xa=Math.max(0,b[0]-R),xb=Math.min(w-1,b[2]+R);
+for(y=ya;y<=yb&&!near;y++)for(x=xa;x<=xb;x++){var l=lab[y*w+x];if(l&&l!==c&&areas[l]>maxA){near=true;break}}
+if(near)continue;
+for(y=Math.max(0,b[1]-2);y<=Math.min(h-1,b[3]+2);y++)for(x=Math.max(0,b[0]-2);x<=Math.min(w-1,b[2]+2);x++){var p=(y*w+x)*4;d[p]=d[p+1]=d[p+2]=255}
+removed++}
+return removed;
+}
 function applyFilter(base,f){
 if(f==='orig')return base;
 var w=base.width,h=base.height,ctx=base.getContext('2d'),id=ctx.getImageData(0,0,w,h),d=id.data,i,n=w*h;
@@ -428,7 +445,7 @@ var cr=Math.max(2,Math.round(Math.max(w,h)/700));
 Cr=gblur(Cr,w,h,cr);Cb=gblur(Cb,w,h,cr);
 }
 var Yd=bilateral(Y,w,h,22),Mx=Math.max(w,h),rb=Math.max(1,Math.round(Mx/1800));
-var B=gblur(Yd,w,h,rb),S=Yd,amt=3.0;
+var B=gblur(Yd,w,h,rb),S=Yd,amt=2.4;
 for(i=0;i<n;i++){var dd=Yd[i]-B[i],ad=dd<0?-dd:dd;if(ad<2.5)dd*=ad/2.5;var sv=Yd[i]+amt*dd;S[i]=sv<0?0:sv>255?255:sv}
 B=null;
 var hist=new Uint32Array(256);for(i=0;i<n;i+=3)hist[S[i]|0]++;
@@ -449,6 +466,7 @@ d[p4]=R<0?0:R>255?255:R;d[p4+1]=G<0?0:G>255?255:G;d[p4+2]=Bq<0?0:Bq>255?255:Bq}
 else{d[p4]=d[p4+1]=d[p4+2]=yy}
 d[p4+3]=255}
 }
+despeckle(d,w,h);
 ox.putImageData(id,0,0);return out;
 }
 function getBase(pg){
@@ -502,7 +520,7 @@ d.onclick=function(){cur=i;render()};t.appendChild(d)});
 $('bPrev').disabled=cur===0;$('bNext').disabled=cur===pages.length-1;
 }
 function canvasJpeg(c){
-return new Promise(function(res){c.toBlob(function(b){b.arrayBuffer().then(function(a){res(new Uint8Array(a))})},'image/jpeg',0.92)});
+return new Promise(function(res){c.toBlob(function(b){b.arrayBuffer().then(function(a){res(new Uint8Array(a))})},'image/jpeg',0.88)});
 }
 async function buildPdf(){
 var enc=new TextEncoder(),chunks=[],offs=[],len=0;
