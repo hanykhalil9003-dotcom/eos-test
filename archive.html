@@ -136,7 +136,6 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 @media print{#printArea.pdfp{padding:0}#printArea .pp{break-after:page;page-break-after:always;text-align:center}#printArea .pp:last-child{break-after:auto;page-break-after:auto}#printArea .pp img{max-width:100%;max-height:285mm}}
 
 .abtn .bi{display:none}.abtn .bl{display:inline}
-.grid[class*=vm-] .card .acts .abtn{min-width:0}
 /* wide */
 .grid.vm-wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))!important;gap:12px!important}
 .vm-wide .card{flex-direction:row;flex-wrap:wrap}
@@ -216,6 +215,20 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 .vm-two .abtn .bl{font-size:9px}
 .vm-large .card .thumb{height:320px}.vm-large .abtn .bl{font-size:9px}
 }
+
+.pth .zm{position:absolute;top:5px;left:5px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(15,23,42,.72);color:#fff;font-size:14px;line-height:26px;padding:0;cursor:pointer;z-index:2}
+#pvPop{position:fixed;z-index:100001;background:#fff;border:2px solid #1d4ed8;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.45);padding:4px;pointer-events:none;display:none}
+#pvPop img{display:block;width:100%;height:auto;border-radius:6px}
+#pvPop .pn{position:absolute;top:8px;right:8px;background:#1d4ed8;color:#fff;font-size:12px;font-weight:700;padding:2px 9px;border-radius:12px}
+#pvOv{display:none;position:fixed;inset:0;z-index:100000;background:rgba(10,15,30,.92);flex-direction:column}
+#pvOv.show{display:flex}
+#pvOv .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;background:#0f172a;color:#fff;flex:none}
+#pvOv .bar button{border:0;border-radius:18px;padding:8px 14px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#e2e8f0;color:#0f172a}
+#pvOv .bar button.sel{background:#16a34a;color:#fff}
+#pvOv .bar button:disabled{opacity:.4}
+#pvOv .body{flex:1;overflow:auto;display:flex;justify-content:center;padding:8px;-webkit-overflow-scrolling:touch}
+#pvOv .body img{display:block;max-width:100%;height:auto;align-self:flex-start;background:#fff;border-radius:4px}
+#pvOv .stat{color:#fff;font-size:13px}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}
 #printArea{display:block;font-family:Arial,Tahoma,sans-serif;direction:rtl;padding:10px}
@@ -405,6 +418,8 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 <div id="prnThumbs"></div>
 <div class="prn-row"><button class="pbtn" id="prnGo" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8;padding:9px 18px;font-size:14px">🖨 طباعة الصفحات المحددة</button><button class="pbtn" id="prnSheet">ورقة البيانات فقط</button></div>
 </div></div>
+<div id="pvPop"><span class="pn"></span><img alt=""></div>
+<div id="pvOv" dir="rtl"><div class="bar"><button id="pvClose">إغلاق ✕</button><span class="stat" id="pvStat"></span><button id="pvSel">☐ غير محدد</button></div><div class="body" id="pvBody"><img id="pvImg" alt=""></div><div class="bar"><button id="pvPrev">‹ السابق</button><span class="stat">اضغط على الصفحة أو استخدم الأسهم</span><button id="pvNext">التالي ›</button></div></div>
 <div id="printArea"></div>
 <script>
 "use strict";
@@ -525,7 +540,7 @@ if(viewMode==="table"){$("grid").className="grid vm-table";$("grid").innerHTML=t
 if(viewMode==="cat"){
 $("grid").className="grid vm-rows";
 let html="";
-CATS.concat([""]).forEach(ct=>{const items=list.filter(r=>(r.cat||"")===ct);if(!items.length)return;
+const cn=CATS.map(c=>c[0]);const extra=[...new Set(list.map(r=>r.cat||"").filter(c=>c&&!cn.includes(c)))];cn.concat(extra,[""]).forEach(ct=>{const items=list.filter(r=>(r.cat||"")===ct);if(!items.length)return;
 html+=`<div style="flex:0 0 100%"><div class="gh">${esc(ct||"غير مصنف")}<span class="cnt">${items.length}</span></div></div>`;
 html+=items.map(r=>cardHTML(r,dm[r.dupKey]||0)).join("");});
 $("grid").innerHTML=html;updateSpace();return;}
@@ -922,11 +937,55 @@ const doc=await pdfjsLib.getDocument({url}).promise;
 if(g!==prn.gen)return;
 prn.doc=doc;prn.n=doc.numPages;prn.sel=new Set(Array.from({length:prn.n},(_,i)=>i+1));
 const box=$("prnThumbs");
-for(let p=1;p<=prn.n;p++){const d=document.createElement("div");d.className="pth on";d.dataset.p=p;d.innerHTML='<div class="ck">✓</div><canvas></canvas><span>صفحة '+p+'</span>';d.onclick=()=>{if(prn.sel.has(p))prn.sel.delete(p);else prn.sel.add(p);prnSyncUi();};box.appendChild(d);}
+for(let p=1;p<=prn.n;p++){const d=document.createElement("div");d.className="pth on";d.dataset.p=p;d.innerHTML='<div class="ck">✓</div><button type="button" class="zm" title="تكبير">🔍</button><canvas></canvas><span>صفحة '+p+'</span>';d.onclick=()=>{if(prn.sel.has(p))prn.sel.delete(p);else prn.sel.add(p);prnSyncUi();};pvAttach(d,p);box.appendChild(d);}
 prnSyncUi();
 for(let p=1;p<=prn.n;p++){if(g!==prn.gen)return;const pg=await doc.getPage(p);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:140/v1.width});const cv=box.children[p-1].querySelector("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;}
 }catch(e){if(g===prn.gen)$("prnStat").textContent="تعذّر تحميل الملف للطباعة.";}
 }
+
+const PVC={};let pvCur=0;
+async function pvRender(p,w){
+const key=prn.gen+":"+p+":"+w;if(PVC[key])return PVC[key];
+const pg=await prn.doc.getPage(p);const v1=pg.getViewport({scale:1});
+const dpr=Math.min(window.devicePixelRatio||1,2);
+const vp=pg.getViewport({scale:(w*dpr)/v1.width});
+const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+const u=cv.toDataURL("image/jpeg",0.9);PVC[key]=u;return u;}
+function pvWidth(){return Math.min(Math.max(window.innerWidth-28,300),980);}
+async function pvShow(p){
+if(!prn.doc||p<1||p>prn.n)return;
+pvCur=p;$("pvStat").textContent="صفحة "+p+" من "+prn.n;
+$("pvPrev").disabled=p<=1;$("pvNext").disabled=p>=prn.n;
+pvSyncSel();
+const g=prn.gen;$("pvImg").style.opacity=".4";
+try{const u=await pvRender(p,pvWidth());if(g!==prn.gen||pvCur!==p)return;$("pvImg").src=u;$("pvImg").style.opacity="1";$("pvBody").scrollTop=0;}catch(e){}}
+function pvSyncSel(){const b=$("pvSel");const on=prn.sel.has(pvCur);b.className=on?"sel":"";b.textContent=on?"✓ محدد للطباعة":"☐ غير محدد";}
+function pvOpen(p){$("pvPop").style.display="none";$("pvOv").classList.add("show");pvShow(p);}
+function pvClose(){$("pvOv").classList.remove("show");}
+$("pvClose").onclick=pvClose;
+$("pvPrev").onclick=()=>pvShow(pvCur-1);
+$("pvNext").onclick=()=>pvShow(pvCur+1);
+$("pvImg").onclick=()=>{if(pvCur<prn.n)pvShow(pvCur+1);};
+$("pvSel").onclick=()=>{if(prn.sel.has(pvCur))prn.sel.delete(pvCur);else prn.sel.add(pvCur);pvSyncSel();prnSyncUi();};
+document.addEventListener("keydown",e=>{if(!$("pvOv").classList.contains("show"))return;if(e.key==="Escape")pvClose();else if(e.key==="ArrowLeft")pvShow(pvCur+1);else if(e.key==="ArrowRight")pvShow(pvCur-1);else if(e.key===" "){e.preventDefault();$("pvSel").click();}});
+let pvHoverT=null;
+async function pvHover(p,el){
+if(!prn.doc)return;
+const w=Math.min(540,Math.floor(window.innerWidth*0.42));
+const pop=$("pvPop");const u=await pvRender(p,w);
+if(pop.dataset.want!==String(p))return;
+pop.querySelector("img").src=u;pop.querySelector(".pn").textContent="صفحة "+p;
+pop.style.width=w+"px";pop.style.display="block";
+const r=el.getBoundingClientRect();const left=(r.left+r.width/2)<window.innerWidth/2;
+pop.style.left=left?"auto":"12px";pop.style.right=left?"12px":"auto";
+const h=pop.offsetHeight;pop.style.top=Math.max(8,Math.min(window.innerHeight-h-8,(window.innerHeight-h)/2))+"px";}
+function pvAttach(d,p){
+const z=d.querySelector(".zm");
+z.onclick=e=>{e.stopPropagation();pvOpen(p);};
+if(window.matchMedia&&window.matchMedia("(hover:hover)").matches){
+d.onmouseenter=()=>{const pop=$("pvPop");pop.dataset.want=String(p);clearTimeout(pvHoverT);pvHoverT=setTimeout(()=>pvHover(p,d),180);};
+d.onmouseleave=()=>{clearTimeout(pvHoverT);const pop=$("pvPop");pop.dataset.want="";pop.style.display="none";};}}
 function printRec(r){
 prn.r=r;prn.fi=0;
 $("prnTitle").textContent=r.title||"";
@@ -942,7 +1001,7 @@ document.querySelectorAll("input[name=prnSrc]").forEach(i=>i.onchange=()=>prnLoa
 $("prnRange").oninput=()=>{const t=$("prnRange").value.trim();prn.sel=t?parseRange(t,prn.n):new Set(Array.from({length:prn.n},(_,i)=>i+1));document.querySelectorAll("#prnThumbs .pth").forEach(e=>e.classList.toggle("on",prn.sel.has(+e.dataset.p)));$("prnStat").textContent="المحدد: "+prn.sel.size+" من "+prn.n+" صفحة";$("prnGo").disabled=!prn.sel.size;};
 $("prnAll").onclick=()=>{prn.sel=new Set(Array.from({length:prn.n},(_,i)=>i+1));prnSyncUi();};
 $("prnNone").onclick=()=>{prn.sel=new Set();prnSyncUi();};
-$("prnClose").onclick=()=>{prn.gen++;$("prnOv").classList.remove("show");};
+$("prnClose").onclick=()=>{prn.gen++;pvClose();$("pvPop").style.display="none";$("prnOv").classList.remove("show");};
 $("prnSheet").onclick=()=>{printSheet(prn.r);};
 $("prnGo").onclick=async()=>{
 const f=prn.r.files[prn.fi];if(!f||!prn.sel.size)return;
