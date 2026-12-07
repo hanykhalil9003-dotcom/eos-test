@@ -134,6 +134,88 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 #prnStat{font-size:12px;color:#64748b;min-height:16px}
 @page{margin:6mm}
 @media print{#printArea.pdfp{padding:0}#printArea .pp{break-after:page;page-break-after:always;text-align:center}#printArea .pp:last-child{break-after:auto;page-break-after:auto}#printArea .pp img{max-width:100%;max-height:285mm}}
+
+.abtn .bi{display:none}.abtn .bl{display:inline}
+.grid[class*=vm-] .card .acts .abtn{min-width:0}
+/* wide */
+.grid.vm-wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))!important;gap:12px!important}
+.vm-wide .card{flex-direction:row;flex-wrap:wrap}
+.vm-wide .card .thumb{width:130px;height:auto;min-height:150px}
+.vm-wide .card .body{flex:1 1 0;min-width:0}
+.vm-wide .card .ttl{font-size:14px;cursor:pointer}.vm-wide .card .meta{font-size:11.5px}.vm-wide .card .summary{font-size:12px}
+.vm-wide .card .acts,.vm-three .card .acts{flex:0 0 100%;flex-wrap:nowrap;border-top:1px solid #e2e8f0;padding:7px 9px;gap:5px}
+.vm-wide .abtn,.vm-three .abtn,.vm-rows .abtn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;white-space:nowrap}
+.vm-wide .abtn .bi,.vm-three .abtn .bi,.vm-rows .abtn .bi{display:block;font-size:15px;line-height:1}
+.vm-wide .abtn .bl,.vm-three .abtn .bl,.vm-rows .abtn .bl{font-size:10.5px}
+/* three */
+.grid.vm-three{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important}
+.vm-three .card .thumb{height:140px}
+.vm-three .card .ttl{font-size:13.5px;cursor:pointer}
+.vm-three .card .acts{border-top:0;padding:0 8px 9px;flex:none}
+.vm-three .abtn .bl{display:none}
+.vm-three .abtn{padding:7px 0}
+/* small grid */
+.grid.vm-small{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}
+.vm-small .card .ttl{cursor:pointer}
+/* rows */
+.grid.vm-rows{display:flex!important;flex-direction:column;gap:6px}
+.vm-rows .card{flex-direction:row;flex-wrap:wrap;align-items:center}
+.vm-rows .card .thumb{display:none}
+.vm-rows .card .body{flex:1 1 300px;min-width:0;padding:8px 12px;gap:3px}
+.vm-rows .card .ttl{font-size:14px;cursor:pointer}
+.vm-rows .card .summary,.vm-rows .card .tags{display:none}
+.vm-rows .card .acts{flex:0 0 auto;flex-wrap:nowrap;padding:6px 10px;gap:4px}
+.vm-rows .abtn{flex:0 0 auto;min-width:38px!important;padding:5px 4px}
+.vm-rows .abtn .bl{display:none}
+/* minimal */
+.grid.vm-min{display:flex!important;flex-direction:column;gap:0;background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 2px 8px rgba(15,35,80,.07)}
+.vm-min .card{flex-direction:row;align-items:center;border-radius:0;box-shadow:none;border-bottom:1px solid #eef2f7}
+.vm-min .card .thumb,.vm-min .card .badges,.vm-min .card .summary,.vm-min .card .tags,.vm-min .card .dts,.vm-min .card .acts{display:none}
+.vm-min .card .body{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px}
+.vm-min .card .ttl{flex:1;min-width:0;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-min .card .meta{flex:none;font-size:12px;white-space:nowrap}
+.vm-min .card:hover{background:#f8fafc}
+@media(max-width:700px){
+.grid.vm-three{grid-template-columns:1fr!important}
+.vm-three .abtn .bl{display:block;font-size:9px}
+.vm-wide .card .thumb{width:92px}
+.vm-wide .abtn .bl{font-size:9px}
+.vm-rows .card .acts{flex:0 0 100%;border-top:1px solid #eef2f7;padding:6px 8px}
+.vm-rows .abtn{flex:1 1 0;min-width:0!important}
+.vm-rows .abtn .bl{display:block;font-size:9px}
+.vm-min .card .body{padding:10px 12px}
+}
+
+/* two */
+.grid.vm-two{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.vm-two .card .thumb{height:200px}.vm-two .card .ttl{font-size:14px;cursor:pointer}
+.vm-two .card .acts{flex-wrap:nowrap;gap:5px;padding:0 9px 9px}
+.vm-two .abtn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 1px;white-space:nowrap}
+.vm-two .abtn .bi{display:block;font-size:15px;line-height:1}.vm-two .abtn .bl{font-size:9.5px}
+/* large */
+.grid.vm-large{grid-template-columns:minmax(0,760px)!important;justify-content:center;gap:16px!important}
+.vm-large .card .thumb{height:420px}.vm-large .card .ttl{font-size:16px;cursor:pointer}.vm-large .card .meta{font-size:12.5px}.vm-large .card .summary{font-size:13px}
+.vm-large .card .acts{flex-wrap:nowrap;gap:6px;padding:0 10px 11px}
+.vm-large .abtn{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px;white-space:nowrap}
+.vm-large .abtn .bi{display:block;font-size:17px;line-height:1}.vm-large .abtn .bl{font-size:11px}
+/* table */
+.grid.vm-table{display:block!important;overflow-x:auto;background:#fff;border-radius:13px;box-shadow:0 2px 8px rgba(15,35,80,.07)}
+.vm-table table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:760px}
+.vm-table th{background:#f1f5f9;text-align:right;padding:8px 10px;font-size:12px;color:#334155;position:sticky;top:0;white-space:nowrap}
+.vm-table td{padding:7px 10px;border-top:1px solid #eef2f7;vertical-align:middle}
+.vm-table tr.card{display:table-row;box-shadow:none;border-radius:0;background:#fff}
+.vm-table tr.card:hover{background:#f8fafc}
+.vm-table td.tt{font-weight:700;cursor:pointer;min-width:220px;color:#1e3a8a}
+.vm-table td.dt{white-space:nowrap;color:#475569}
+.vm-table .tact{display:flex;gap:3px;white-space:nowrap}
+.vm-table .abtn{flex:none;padding:3px 6px;min-width:0;font-size:14px;display:block}
+.vm-table .abtn .bi{display:inline}.vm-table .abtn .bl{display:none}
+.vm-table .miss{color:#b45309;font-size:11.5px}
+@media(max-width:700px){
+.grid.vm-two{grid-template-columns:1fr!important}
+.vm-two .abtn .bl{font-size:9px}
+.vm-large .card .thumb{height:320px}.vm-large .abtn .bl{font-size:9px}
+}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}
 #printArea{display:block;font-family:Arial,Tahoma,sans-serif;direction:rtl;padding:10px}
@@ -193,7 +275,7 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
     <select class="tsel" id="sortBy"><option value="date">التاريخ</option><option value="title">العنوان</option><option value="ddate">تاريخ القرار</option><option value="edate">تاريخ النفاذ</option></select>
     <select class="tsel" id="authSel" title="الجهة المصدرة"><option value="">كل الجهات</option></select>
     <button class="tsort" id="sortDir">تنازلي ↓</button>
-    <div class="vtgl"><button id="vGrid" class="on" title="شبكة">▦</button><button id="vList" title="قائمة">☰</button><button id="vGroup" title="تجميع حسب الموضوع">🗂</button></div>
+    <select class="tsel" id="vMode" title="طريقة العرض"><option value="wide">▭ بطاقات عريضة</option><option value="rows">☰ صفوف مضغوطة</option><option value="table">▤ جدول</option><option value="two">◫ بطاقتان في الصف</option><option value="three">▥ ثلاث بطاقات</option><option value="small">▦ شبكة مصغّرة</option><option value="large">🖼 معاينة كبيرة</option><option value="min">≡ قائمة بسيطة</option><option value="cat">🗂 مجمّع حسب التصنيف</option></select><div class="vtgl"><button id="vGroup" title="تجميع حسب الموضوع">🗂</button></div>
   </div>
   <div class="toolbar datebar">
     <span class="dlbl">تاريخ القرار:</span><input type="date" id="ddFrom" class="din"><span class="dlbl">إلى</span><input type="date" id="ddTo" class="din">
@@ -336,7 +418,7 @@ const STATUS={active:"نشط",pending:"قيد الانتظار",archived:"مؤر
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const uid=()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-let db,CATS=[],records=[],curCat="الكل",curQ="",curStatus="all",sortBy="date",sortDesc=true,viewMode="grid",groupView=false,curAuth="",ddFrom="",ddTo="",edFrom="",edTo="";
+let db,CATS=[],records=[],curCat="الكل",curQ="",curStatus="all",sortBy="date",sortDesc=true,viewMode=(()=>{try{const v=localStorage.getItem("arch_view");return ["wide","rows","table","two","three","small","large","min","cat"].includes(v)?v:"wide";}catch(e){return "wide";}})(),groupView=false,curAuth="",ddFrom="",ddTo="",edFrom="",edTo="";
 function catColor(n){const c=CATS.find(c=>c[0]===n);return c?c[1]:"#475569";}
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("eos_archive_v1",1);
 r.onupgradeneeded=e=>{const d=e.target.result;d.createObjectStore("records",{keyPath:"id"});d.createObjectStore("meta",{keyPath:"k"});};
@@ -396,21 +478,21 @@ return `<div class="card" data-id="${r.id}">
 <div class="thumb" data-act="preview">${thumb}<span class="ftype">${nf} ملف</span></div>
 <div class="body">
 <div class="badges"><span class="bdg st-${r.status||'active'}">${STATUS[r.status]||"نشط"}</span>${authB}${catB}${topB}${dupB}</div>
-<div class="ttl">${esc(r.title)}</div>
+<div class="ttl" data-act="preview">${esc(r.title)}</div>
 <div class="meta">${fmtDate(r.rdate)}${r.ref?` — مرجع: ${esc(r.ref)}`:""}</div>
 ${ddLine}
 ${tags?`<div class="tags">${tags}</div>`:""}
 ${sum}
 </div>
 <div class="acts">
-${r.url?`<a class="abtn open" href="${r.url}" target="_blank" rel="noopener">فتح الملف</a>`:""}
-<button class="abtn" data-act="preview">معاينة</button>
-<button class="abtn" data-act="addfiles" title="رفع دفعة إلى هذا السجل">⬆</button>
-<button class="abtn" data-act="print">طباعة</button>
-<button class="abtn" data-act="edit">تعديل</button>
-<button class="abtn" data-act="dup" title="نسخ السجل">⧉</button>
-<a class="abtn wa" data-act="wa" target="_blank" rel="noopener" href="${waLink(r)}">واتساب</a>
-<button class="abtn danger" data-act="del">حذف</button>
+${r.url?`<a class="abtn open" href="${r.url}" target="_blank" rel="noopener" title="فتح الملف"><span class="bi">📄</span><span class="bl">فتح الملف</span></a>`:""}
+<button class="abtn" data-act="preview" title="معاينة"><span class="bi">👁</span><span class="bl">معاينة</span></button>
+<button class="abtn" data-act="addfiles" title="رفع دفعة إلى هذا السجل"><span class="bi">⬆</span><span class="bl">رفع</span></button>
+<button class="abtn" data-act="print" title="طباعة"><span class="bi">🖨</span><span class="bl">طباعة</span></button>
+<button class="abtn" data-act="edit" title="تعديل"><span class="bi">✏️</span><span class="bl">تعديل</span></button>
+<button class="abtn" data-act="dup" title="نسخ السجل"><span class="bi">⧉</span><span class="bl">نسخ</span></button>
+<a class="abtn wa" data-act="wa" target="_blank" rel="noopener" href="${waLink(r)}" title="واتساب"><span class="bi">💬</span><span class="bl">واتساب</span></a>
+<button class="abtn danger" data-act="del" title="حذف"><span class="bi">🗑</span><span class="bl">حذف</span></button>
 </div></div>`;}
 function dupCounts(l){const m={};l.forEach(r=>{if(r.dupKey)m[r.dupKey]=(m[r.dupKey]||0)+1});return m;}
 function renderStats(list){
@@ -420,11 +502,14 @@ $("stPending").textContent=cnt("pending");$("stArchived").textContent=cnt("archi
 [...$("stats").children].forEach(el=>el.classList.toggle("on",el.dataset.st===curStatus));
 $("resCount").textContent=(curQ||curCat!=="الكل"||curStatus!=="all")?`النتائج: ${list.length} من ${records.length}`:"";
 $("empty").style.display=records.length?"none":"block";}
+function tableHTML(list){
+const ac=r=>`<div class="tact">${r.url?`<a class="abtn open" href="${r.url}" target="_blank" rel="noopener" title="فتح الملف"><span class="bi">📄</span></a>`:""}<button class="abtn" data-act="preview" title="معاينة"><span class="bi">👁</span></button><button class="abtn" data-act="addfiles" title="رفع دفعة"><span class="bi">⬆</span></button><button class="abtn" data-act="print" title="طباعة"><span class="bi">🖨</span></button><button class="abtn" data-act="edit" title="تعديل"><span class="bi">✏️</span></button><button class="abtn" data-act="dup" title="نسخ السجل"><span class="bi">⧉</span></button><a class="abtn wa" data-act="wa" target="_blank" rel="noopener" href="${waLink(r)}" title="واتساب"><span class="bi">💬</span></a><button class="abtn danger" data-act="del" title="حذف"><span class="bi">🗑</span></button></div>`;
+return `<table><thead><tr><th>العنوان</th><th>الجهة</th><th>التصنيف</th><th>تاريخ الورود</th><th>القرار</th><th>النفاذ</th><th>إجراءات</th></tr></thead><tbody>`+list.map(r=>`<tr class="card" data-id="${r.id}"><td class="tt" data-act="preview">${esc(r.title)}</td><td>${esc(r.auth||"—")}</td><td>${esc(r.cat||"غير مصنف")}</td><td class="dt">${fmtDate(r.rdate)||"—"}</td><td class="dt">${r.ddate?fmtDate(r.ddate):"—"}</td><td class="dt">${r.edate?fmtDate(r.edate):'<span class="miss">لم يُذكر تاريخ السريان</span>'}</td><td>${ac(r)}</td></tr>`).join("")+`</tbody></table>`;}
 function render(){
 const list=sortList(records.filter(matches));
 renderStats(list);
 if(groupView){
-$("grid").className="grid";
+$("grid").className="grid vm-"+(viewMode==="table"||viewMode==="cat"?"rows":viewMode);
 const dm=dupCounts(list);
 let html="";
 TOPICS.concat([""]).forEach(tp=>{
@@ -435,8 +520,16 @@ html+=`<div style="grid-column:1/-1"><div class="gh">${esc(tp||"بدون قسم"
 html+=items.map(r=>cardHTML(r,dm[r.dupKey]||0)).join("");});
 $("grid").innerHTML=html;
 updateSpace();return;}
-$("grid").className=viewMode==="list"?"grid list":"grid";
 const dm=dupCounts(list);
+if(viewMode==="table"){$("grid").className="grid vm-table";$("grid").innerHTML=tableHTML(list);updateSpace();return;}
+if(viewMode==="cat"){
+$("grid").className="grid vm-rows";
+let html="";
+CATS.concat([""]).forEach(ct=>{const items=list.filter(r=>(r.cat||"")===ct);if(!items.length)return;
+html+=`<div style="flex:0 0 100%"><div class="gh">${esc(ct||"غير مصنف")}<span class="cnt">${items.length}</span></div></div>`;
+html+=items.map(r=>cardHTML(r,dm[r.dupKey]||0)).join("");});
+$("grid").innerHTML=html;updateSpace();return;}
+$("grid").className="grid vm-"+viewMode;
 $("grid").innerHTML=list.map(r=>cardHTML(r,dm[r.dupKey]||0)).join("");
 updateSpace();}
 function waLink(r){
@@ -458,8 +551,8 @@ const el=$(id);const h=v=>{if(id==="ddFrom")ddFrom=v;else if(id==="ddTo")ddTo=v;
 el.addEventListener("input",e=>h(e.target.value));el.addEventListener("change",e=>h(e.target.value));});
 $("clrDates").onclick=()=>{ddFrom=ddTo=edFrom=edTo="";["ddFrom","ddTo","edFrom","edTo"].forEach(id=>$(id).value="");render();};
 $("sortDir").onclick=()=>{sortDesc=!sortDesc;$("sortDir").textContent=sortDesc?"تنازلي ↓":"تصاعدي ↑";render();};
-$("vGrid").onclick=()=>{viewMode="grid";$("vGrid").classList.add("on");$("vList").classList.remove("on");render();};
-$("vList").onclick=()=>{viewMode="list";$("vList").classList.add("on");$("vGrid").classList.remove("on");render();};
+$("vMode").value=viewMode;
+$("vMode").onchange=()=>{viewMode=$("vMode").value;try{localStorage.setItem("arch_view",viewMode);}catch(e){}render();};
 $("vGroup").onclick=()=>{groupView=!groupView;$("vGroup").classList.toggle("on",groupView);render();};
 $("stats").addEventListener("click",e=>{const s=e.target.closest(".stat");if(!s)return;
 curStatus=s.dataset.st;render();});
