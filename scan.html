@@ -32,6 +32,8 @@ main{max-width:720px;margin:0 auto;padding:12px}
 .chip{white-space:nowrap;border:1px solid var(--bd);background:#fff;border-radius:20px;padding:8px 13px;font-size:14px;font-family:inherit;color:var(--ink)}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 #thumbs{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
+#thumbs.grid{flex-wrap:wrap;overflow:visible}
+#thumbs.grid .th{width:calc(33.3% - 6px);height:auto;aspect-ratio:3/4}
 .th{flex:0 0 auto;width:62px;height:84px;border:2px solid var(--bd);border-radius:8px;overflow:hidden;position:relative;background:#fff}
 .th.on{border-color:var(--pri)}
 .th canvas,.th img{width:100%;height:100%;object-fit:cover;display:block}
@@ -80,11 +82,17 @@ label.lbl{font-size:13px;color:var(--mut);display:block;margin-bottom:5px}
    <div class="chips" id="filters" style="margin-top:10px">
     <button class="chip" data-f="orig">الأصل</button>
     <button class="chip on" data-f="color">ملوّن محسّن</button>
+    <button class="chip" data-f="noshadow">بدون ظل</button>
+    <button class="chip" data-f="nomarks">بدون علامات</button>
     <button class="chip" data-f="gray">رمادي</button>
     <button class="chip" data-f="bw">أبيض وأسود</button>
    </div>
    <div class="row" style="margin-top:10px">
-    <button class="btn sec sm" id="bRot">↻ تدوير</button>
+    <button class="btn sec sm" id="bRotL">↺ يسار</button>
+    <button class="btn sec sm" id="bRot">↻ يمين</button>
+    <button class="btn sec sm" id="bCmp">◐ المقارنة (اضغط مطولا)</button>
+    <button class="btn sec sm" id="bRetake">📷 إعادة أخذ</button>
+    <button class="btn sec sm" id="bGrid">▦ شبكة الصفحات</button>
     <button class="btn sec sm" id="bEdge">✎ تعديل الحواف</button>
     <button class="btn sec sm" id="bAll">تطبيق الفلتر على الكل</button>
     <button class="btn sec sm" id="bPrev">→ قبل</button>
@@ -199,28 +207,82 @@ if(d>mx2){mx2=d;tr=[x,y]}if(d<mn2){mn2=d;bl=[x,y]}}
 var q=[tl,tr,br,bl],qa=quadArea(q);
 return {q:q,qa:qa,ca:r.area,sol:r.area/Math.max(1,qa)};
 }
-function detect(src){
+function prepare(src){
 var s=Math.min(1,300/Math.max(src.width,src.height)),w=Math.round(src.width*s),h=Math.round(src.height*s);
 var sm=mk(w,h),ctx=sm.getContext('2d');ctx.drawImage(src,0,0,w,h);
 var d=ctx.getImageData(0,0,w,h).data,g=new Float32Array(w*h),i;
 for(i=0;i<w*h;i++){var R=d[i*4],G=d[i*4+1],Bl=d[i*4+2];g[i]=0.299*R+0.587*G+0.114*Bl-3*(Math.max(R,G,Bl)-Math.min(R,G,Bl))}
 g=boxBlurGray(g,w,h,2);
-var hist=new Array(256).fill(0);for(i=0;i<w*h;i++)hist[Math.max(0,Math.min(255,g[i]|0))]++;
-var th=otsu(hist,w*h),best=null,total=w*h;
-var pols=[1,-1];
+var gx=new Float32Array(w*h),gy=new Float32Array(w*h),mag=new Float32Array(w*h),x,y,smp=[];
+for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;gx[i]=g[i+1]-g[i-1];gy[i]=g[i+w]-g[i-w];mag[i]=Math.hypot(gx[i],gy[i]);if((i%3)===0)smp.push(mag[i])}
+smp.sort(function(a,b){return a-b});
+var thr=Math.max(6,smp[(smp.length*0.92)|0]||6);
+return {w:w,h:h,s:s,g:g,gx:gx,gy:gy,mag:mag,thr:thr};
+}
+function scoreQuad(q,P){
+var w=P.w,h=P.h,sides=[],allV=true,tot=0,mn=1,i;
+for(i=0;i<4;i++){
+var a=q[i],b=q[(i+1)%4],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<8)return null;
+var nx=-dy/L,ny=dx/L,n=Math.ceil(L/1.5),real=0,virt=0,sum=0;
+for(var t=0;t<=n;t++){
+var px=a[0]+dx*t/n,py=a[1]+dy*t/n;
+if(px<3||py<3||px>w-4||py>h-4){virt++;continue}
+var best=0;
+for(var k=-3;k<=3;k++){var X=Math.round(px+nx*k),Y=Math.round(py+ny*k);if(X<1||Y<1||X>w-2||Y>h-2)continue;
+var idx=Y*w+X,v=P.gx[idx]*nx+P.gy[idx]*ny;if(v>best)best=v}
+sum+=Math.min(1,best/P.thr);real++;
+}
+var sup,isV=virt/(real+virt)>0.7;
+if(isV)sup=0.3;else{allV=false;sup=(sum+0.3*virt)/(real+virt)}
+tot+=sup;if(sup<mn)mn=sup;
+}
+var area=quadArea(q)/(w*h);
+return {score:0.5*tot/4+0.5*mn,allV:allV,area:area,fin:0.5*tot/4+0.5*mn+0.2*area};
+}
+function houghQuads(P){
+var w=P.w,h=P.h,diag=Math.ceil(Math.hypot(w,h)),R=2*diag+3,off=diag+1,acc=new Int32Array(360*R),ct=[],st=[],t,i;
+for(t=0;t<360;t++){ct.push(Math.cos(t*Math.PI/180));st.push(Math.sin(t*Math.PI/180))}
+var te=P.thr*0.8,x,y;
+for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;if(P.mag[i]<te)continue;
+var t0=Math.round(Math.atan2(P.gy[i],P.gx[i])*180/Math.PI);t0=(t0+360)%360;var wt=1+Math.min(3,(P.mag[i]/P.thr)|0);
+for(var dt=-2;dt<=2;dt++){var tt=(t0+dt+360)%360;acc[tt*R+Math.round(x*ct[tt]+y*st[tt])+off]+=wt}}
+var lines=[],first=0;
+for(var it=0;it<12;it++){
+var bi=-1,bv=0;for(i=0;i<acc.length;i++){if(acc[i]>bv){bv=acc[i];bi=i}}
+if(bi<0||bv<12||(first&&bv<first*0.22))break;if(!first)first=bv;
+var bt=(bi/R)|0,br=bi-bt*R-off;lines.push({t:bt,rho:br,nx:ct[bt],ny:st[bt],v:bv});
+for(var a=-10;a<=10;a++){var ta=(bt+a+360)%360;for(var r=-8;r<=8;r++){var ri=br+r+off;if(ri>=0&&ri<R)acc[ta*R+ri]=0}}
+}
+lines.push({t:90,rho:0,nx:0,ny:1,v:0,b:1},{t:270,rho:-(h-1),nx:0,ny:-1,v:0,b:1},{t:0,rho:0,nx:1,ny:0,v:0,b:1},{t:180,rho:-(w-1),nx:-1,ny:0,v:0,b:1});
+lines.sort(function(a,b){return a.t-b.t});
+function inter(a,b){var det=a.nx*b.ny-a.ny*b.nx;if(Math.abs(det)<0.3)return null;return [(a.rho*b.ny-b.rho*a.ny)/det,(a.nx*b.rho-b.nx*a.rho)/det]}
+var out=[],n=lines.length;
+for(var i1=0;i1<n;i1++)for(var i2=i1+1;i2<n;i2++){var g1=lines[i2].t-lines[i1].t;if(g1<40||g1>140)continue;
+for(var i3=i2+1;i3<n;i3++){var g2=lines[i3].t-lines[i2].t;if(g2<40||g2>140)continue;
+for(var i4=i3+1;i4<n;i4++){var g3=lines[i4].t-lines[i3].t,g4=360-(lines[i4].t-lines[i1].t);if(g3<40||g3>140||g4<40||g4>140)continue;
+var L=[lines[i1],lines[i2],lines[i3],lines[i4]],c=[],ok=true;
+for(var k=0;k<4;k++){var p=inter(L[k],L[(k+1)%4]);if(!p||p[0]<-2||p[1]<-2||p[0]>w+1||p[1]>h+1){ok=false;break}c.push([Math.max(0,Math.min(w-1,p[0])),Math.max(0,Math.min(h-1,p[1]))])}
+if(!ok)continue;out.push(orderQuad(c))}}}
+return out;
+}
+function detect(src){
+var P=prepare(src),w=P.w,h=P.h,total=w*h,i,cands=[];
+var hist=new Array(256).fill(0);for(i=0;i<total;i++)hist[Math.max(0,Math.min(255,P.g[i]|0))]++;
+var th=otsu(hist,total);
 for(var p=0;p<2;p++){
 var m=new Uint8Array(total);
-for(i=0;i<total;i++)m[i]=pols[p]>0?(g[i]>th?1:0):(g[i]<=th?1:0);
-var c=candidate(m,w,h);if(!c)continue;
-var frac=c.qa/total;
-if(frac<0.18||frac>0.985||c.sol<0.72)continue;
-var score=c.sol*(pols[p]>0?1.08:1)*Math.min(1,frac*1.6);
-if(!best||score>best.score){best=c;best.score=score}
+for(i=0;i<total;i++)m[i]=p===0?(P.g[i]>th?1:0):(P.g[i]<=th?1:0);
+var c=candidate(m,w,h);if(c&&c.sol>0.6&&c.qa/total>0.12)cands.push(orderQuad(c.q));
 }
-if(!best)return null;
-var k=1/s,cx=0,cy=0;best.q.forEach(function(p){cx+=p[0]/4;cy+=p[1]/4});
-var out=best.q.map(function(pt){var dx=cx-pt[0],dy=cy-pt[1],L=Math.hypot(dx,dy)||1,ins=1.2;return [(pt[0]+0.5+dx/L*ins)*k,(pt[1]+0.5+dy/L*ins)*k]});
-return out;
+houghQuads(P).forEach(function(q){cands.push(q)});
+var best=null;
+cands.forEach(function(q){
+var sc=scoreQuad(q,P);if(!sc||sc.area<0.15||sc.area>0.995)return;
+if(!best||sc.fin>best.sc.fin)best={q:q,sc:sc};
+});
+if(!best||best.sc.allV||best.sc.score<0.33)return null;
+var k=1/P.s,cx=0,cy=0;best.q.forEach(function(p){cx+=p[0]/4;cy+=p[1]/4});
+return best.q.map(function(pt){var dx=cx-pt[0],dy=cy-pt[1],L=Math.hypot(dx,dy)||1,ins=1.0;return [(pt[0]+0.5+dx/L*ins)*k,(pt[1]+0.5+dy/L*ins)*k]});
 }
 function solveH(src,dst){
 var A=[],b=[],i;
@@ -292,17 +354,50 @@ for(c=0;c<3;c++){
 var v=src[p+c]*(1+4*amt)-amt*(src[p+c-4]+src[p+c+4]+src[p+c-w*4]+src[p+c+w*4]);
 d[p+c]=v<0?0:v>255?255:v}}
 }
+function textOrient(c){
+var sc=Math.min(1,700/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*sc)),h=Math.max(8,Math.round(c.height*sc)),t=mk(w,h);
+t.getContext('2d').drawImage(c,0,0,w,h);
+var d=t.getContext('2d').getImageData(0,0,w,h).data,n=w*h,g=new Float32Array(n),i,x,y;
+for(i=0;i<n;i++)g[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+var m=boxBlurGray(g,w,h,10),ink=new Uint8Array(n);
+for(i=0;i<n;i++)ink[i]=(g[i]<m[i]-16)?1:0;
+var mx=Math.round(w*0.12),my=Math.round(h*0.12),r,k;
+for(y=0;y<h;y++){x=0;while(x<w){if(ink[y*w+x]){var e=x;while(e<w&&ink[y*w+e])e++;if(e-x>mx)for(k=x;k<e;k++)ink[y*w+k]=2;x=e}else x++}}
+for(x=0;x<w;x++){y=0;while(y<h){if(ink[y*w+x]){var e2=y;while(e2<h&&ink[e2*w+x])e2++;if(e2-y>my)for(k=y;k<e2;k++)ink[k*w+x]=2;y=e2}else y++}}
+var f1=new Float32Array(n),tot=0;
+for(i=0;i<n;i++){if(ink[i]===1){f1[i]=1;tot++}}
+var dl=morph(f1,w,h,2,true),lab=new Int32Array(n),stack=new Int32Array(n),W=0,T=0,nc=0;
+for(i=0;i<n;i++){if(dl[i]>0&&!lab[i]){nc++;var sp=0,x0=w,x1=0,y0=h,y1=0,cnt=0;stack[sp++]=i;lab[i]=nc;
+while(sp){var q=stack[--sp],qx=q%w,qy=(q-qx)/w;cnt++;
+if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qy<y0)y0=qy;if(qy>y1)y1=qy;
+if(qx>0&&dl[q-1]>0&&!lab[q-1]){lab[q-1]=nc;stack[sp++]=q-1}
+if(qx<w-1&&dl[q+1]>0&&!lab[q+1]){lab[q+1]=nc;stack[sp++]=q+1}
+if(qy>0&&dl[q-w]>0&&!lab[q-w]){lab[q-w]=nc;stack[sp++]=q-w}
+if(qy<h-1&&dl[q+w]>0&&!lab[q+w]){lab[q+w]=nc;stack[sp++]=q+w}}
+var bw=x1-x0+1,bh=y1-y0+1;
+if(cnt<12||bw>w*0.5||bh>h*0.5)continue;
+if(bw>1.4*bh)W+=bw;else if(bh>1.4*bw)T+=bh}}
+return {rot:(tot>200&&T>W*1.3)?1:0,W:W,T:T,tot:tot};
+}
 function applyFilter(base,f){
 if(f==='orig')return base;
 var w=base.width,h=base.height,ctx=base.getContext('2d'),id=ctx.getImageData(0,0,w,h),d=id.data,i,n=w*h;
 var out=mk(w,h),ox=out.getContext('2d');
-if(f==='color'){
+if(f==='color'||f==='noshadow'||f==='nomarks'){
 var bg=bgEstimate(d,w,h,3);
+var nm=f==='nomarks',ns=f==='noshadow';
 for(var y=0;y<h;y++)for(var x=0;x<w;x++){var p=(y*w+x)*4;
+var r0=0,g0=0,b0=0,vv=[0,0,0];
 for(var c=0;c<3;c++){var b=sampleBg(bg,c,x,y);if(b<40)b=40;
 var v=d[p+c]/b*255*1.0;
-v=v>235?255:v;v=255*Math.pow(v/255,1.25);
-d[p+c]=v<0?0:v>255?255:v}}
+vv[c]=v}
+if(nm){var mxv=Math.max(vv[0],vv[1],vv[2]),mnv=Math.min(vv[0],vv[1],vv[2]);
+if(mxv-mnv>38&&mnv>60){vv[0]=vv[1]=vv[2]=255}else{var gv=(vv[0]+vv[1]+vv[2])/3;vv[0]=vv[1]=vv[2]=gv}}
+for(var c2=0;c2<3;c2++){var v3=vv[c2];
+if(ns){v3=v3>205?255:255*Math.pow(v3/205,1.5)}
+else if(nm){v3=v3>215?255:255*Math.pow(v3/215,1.35)}
+else{v3=v3>235?255:v3;v3=255*Math.pow(v3/255,1.25)}
+d[p+c2]=v3<0?0:v3>255?255:v3}}
 sharpen(id,w,h,0.55);
 }else{
 var gr=new Uint8ClampedArray(n);
@@ -332,6 +427,7 @@ function pushPage(src){
 var q=detect(src),found=!!q;
 if(!q)q=[[0,0],[src.width,0],[src.width,src.height],[0,src.height]];
 var pg={src:src,q:q,found:found,rot:0,filter:$('filters').querySelector('.on').dataset.f};
+try{var base0=warp(src,q),to=textOrient(base0);pg.rot=to.rot;pg.auto=to;pg._base=rotate(base0,pg.rot)}catch(e){console.error(e)}
 pages.push(pg);cur=pages.length-1;getOut(pg);return found;
 }
 function showWork(){$('home').style.display='none';$('work').style.display='block';$('bar').style.display='flex'}
@@ -466,6 +562,12 @@ st.textContent='تم. الدقة على الصور المصوّرة بالجوا
 $('filters').addEventListener('click',async function(e){var b=e.target.closest('.chip');if(!b||!pages.length)return;
 var pg=pages[cur];pg.filter=b.dataset.f;invalidate(pg);busy(true,'جاري التطبيق...');await tick();render();busy(false)});
 $('bRot').onclick=async function(){var pg=pages[cur];pg.rot=(pg.rot+1)%4;invalidate(pg,true);busy(true,'...');await tick();render();busy(false)};
+$('bRotL').onclick=async function(){var pg=pages[cur];pg.rot=(pg.rot+3)%4;invalidate(pg,true);busy(true,'...');await tick();render();busy(false)};
+function cmpShow(on){if(!pages.length)return;var pg=pages[cur],v=$('view'),o=on?warp(pg.src,pg.q):getOut(pg);if(on)o=rotate(o,pg.rot);v.width=o.width;v.height=o.height;v.getContext('2d').drawImage(o,0,0);$('bCmp').classList.toggle('on',on)}
+['pointerdown','touchstart'].forEach(function(ev){$('bCmp').addEventListener(ev,function(e){e.preventDefault();cmpShow(true)})});
+['pointerup','pointerleave','pointercancel','touchend'].forEach(function(ev){$('bCmp').addEventListener(ev,function(){cmpShow(false)})});
+$('bGrid').onclick=function(){$('thumbs').classList.toggle('grid')};
+$('bRetake').onclick=function(){LV.retake=cur;openLive()};
 $('bDel').onclick=function(){pages.splice(cur,1);cur=Math.min(cur,pages.length-1);render()};
 $('bPrev').onclick=function(){if(cur>0){var t=pages[cur];pages[cur]=pages[cur-1];pages[cur-1]=t;cur--;render()}};
 $('bNext').onclick=function(){if(cur<pages.length-1){var t=pages[cur];pages[cur]=pages[cur+1];pages[cur+1]=t;cur++;render()}};
@@ -542,7 +644,7 @@ var v=$('lv'),vw=v.videoWidth,vh=v.videoHeight;if(!vw){LV.busy=false;return}
 var fl=$('lflash');fl.style.opacity=.8;setTimeout(function(){fl.style.opacity=0},120);
 var s=Math.min(1,MAXSRC/Math.max(vw,vh)),c=mk(vw*s,vh*s);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
 $('lhint').textContent='جاري المعالجة...';$('lhint').className='';await tick();await tick();
-try{var f=pushPage(c);LV.cnt++;$('lcnt').textContent=LV.cnt;
+try{var f=pushPage(c);LV.cnt++;if(LV.retake!=null){var np=pages.pop();pages[LV.retake]=np;cur=LV.retake;LV.retake=null;toast('تم استبدال الصفحة');setTimeout(closeLive,350)}$('lcnt').textContent=LV.cnt;
 $('lhint').textContent=(f?'تم التقاط الصفحة ':'تم التقاط الصفحة (لم تُكتشف الحواف) ')+LV.cnt}catch(e){console.error(e);toast('فشل المعالجة')}
 LV.armed=false;LV.stable=0;LV.prev=null;LV.busy=false;
 if(!auto&&LV.res&&LV.res.q){var q=LV.res.q;LV.lastC=[(q[0][0]+q[2][0])/2,(q[0][1]+q[2][1])/2]}
@@ -557,7 +659,7 @@ $('live').style.display='block';LV.on=true;LV.cnt=0;$('lcnt').textContent=0;LV.s
 liveTick();
 }
 function closeLive(){
-LV.on=false;clearTimeout(LV.timer);
+LV.on=false;LV.retake=null;clearTimeout(LV.timer);
 if(LV.stream)LV.stream.getTracks().forEach(function(t){t.stop()});LV.stream=null;
 $('lv').srcObject=null;$('live').style.display='none';
 if(pages.length){showWork();render()}
@@ -565,7 +667,7 @@ if(pages.length){showWork();render()}
 $('bLive').onclick=openLive;$('bAdd').onclick=openLive;
 $('lClose').onclick=closeLive;$('lDone').onclick=closeLive;
 $('lShutter').onclick=function(){liveCapture(false)};
-window.__scan={pages:pages,detect:detect,buildPdf:buildPdf,LV:LV};
+window.__scan={pages:pages,detect:detect,buildPdf:buildPdf,LV:LV,dbg:{textOrient:textOrient,prepare:prepare,houghQuads:houghQuads,scoreQuad:scoreQuad,orderQuad:orderQuad}};
 })();
 </script>
 </body>
