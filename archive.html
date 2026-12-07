@@ -234,7 +234,7 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 /* table (css only) */
 .grid.vm-table{display:block!important;overflow-x:auto;background:#fff;border-radius:13px;box-shadow:0 2px 8px rgba(15,35,80,.07)}
 .vm-table .thead{display:grid}
-.vm-table .thead,.vm-table .card{grid-template-columns:minmax(240px,1fr) 150px 130px 100px 100px 190px 280px;min-width:1180px}
+.vm-table .thead,.vm-table .card{grid-template-columns:minmax(150px,1fr) 120px 105px 86px 86px 150px 250px;min-width:960px}
 .vm-table .thead span{padding:8px 10px;font-weight:800;font-size:12px;background:#f1f5f9;color:#334155}
 .vm-table .card{display:grid;align-items:center;border-radius:0;box-shadow:none;border-top:1px solid #eef2f7}
 .vm-table .card .thumb{display:none}
@@ -537,7 +537,7 @@ ${sum}
 <div class="tcells"><span class="tc">${esc(r.auth||"—")}</span><span class="tc">${esc(r.cat||"غير مصنف")}</span><span class="tc">${fmtDate(r.rdate)||"—"}</span><span class="tc">${r.ddate?fmtDate(r.ddate):"—"}</span><span class="tc${r.edate?"":" miss"}">${r.edate?fmtDate(r.edate):"لم يُذكر تاريخ السريان"}</span></div>
 </div>
 <div class="acts">
-${r.url?`<a class="abtn open" href="${r.url}" target="_blank" rel="noopener" title="فتح الملف"><span class="bi">📄</span><span class="bl">فتح الملف</span></a>`:""}
+${r.url?`<a class="abtn open" href="${/^files\/.+\.pdf$/i.test(r.url)?r.url.replace(/^files\//,"files/enh/").replace(/\.pdf$/i,".enh.pdf"):r.url}" target="_blank" rel="noopener" title="فتح النسخة المحسّنة"><span class="bi">📄</span><span class="bl">فتح الملف</span></a>${/^files\/.+\.pdf$/i.test(r.url)?`<a class="abtn" href="${r.url}" target="_blank" rel="noopener" title="فتح الأصل"><span class="bi">🗎</span><span class="bl">الأصل</span></a>`:""}`:""}
 <button class="abtn" data-act="preview" title="معاينة"><span class="bi">👁</span><span class="bl">معاينة</span></button>
 <button class="abtn" data-act="addfiles" title="رفع دفعة إلى هذا السجل"><span class="bi">⬆</span><span class="bl">رفع</span></button>
 <button class="abtn" data-act="print" title="طباعة"><span class="bi">🖨</span><span class="bl">طباعة</span></button>
@@ -690,7 +690,7 @@ const eb=$("enhBtn");eb.style.display="none";eb.textContent="نسخة محسّن
 $("openOrig").textContent="فتح الأصل ↗";
 if(f.url&&/^files\/.+\.pdf$/i.test(f.url)){
 curEnhUrl=f.url.replace(/^files\//,"files/enh/").replace(/\.pdf$/i,".enh.pdf");
-fetch(curEnhUrl,{method:"HEAD"}).then(rr=>{if(rr.ok&&curOrigUrl===curFileUrl)eb.style.display="";}).catch(()=>{});
+fetch(curEnhUrl,{method:"HEAD"}).then(rr=>{if(rr.ok&&curOrigUrl===curFileUrl){eb.style.display="";if(!enhMode)eb.click();}}).catch(()=>{});
 }
 $("openOrig").href=curFileUrl;
 $("tabPrev").classList.add("on");$("tabText").classList.remove("on");$("textBox").style.display="none";$("previewBox").style.display="";
@@ -980,7 +980,7 @@ $("prnThumbs").innerHTML="";prn.doc=null;prn.n=0;prn.sel=new Set();prnSyncUi();
 const isPdf=f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
 const enhOk=!!(f&&f.url&&/^files\/.+\.pdf$/i.test(f.url));
 $("prnEnhLbl").classList.add("dis");$("prnEnhLbl").querySelector("input").disabled=true;
-if(enhOk){fetch(enhPathOf(f.url),{method:"HEAD"}).then(rr=>{if(rr.ok&&g===prn.gen){$("prnEnhLbl").classList.remove("dis");$("prnEnhLbl").querySelector("input").disabled=false;}}).catch(()=>{});}
+if(enhOk){fetch(enhPathOf(f.url),{method:"HEAD"}).then(rr=>{if(rr.ok&&g===prn.gen){$("prnEnhLbl").classList.remove("dis");$("prnEnhLbl").querySelector("input").disabled=false;if(prn.auto!==f.url){prn.auto=f.url;$("prnEnhLbl").querySelector("input").checked=true;prnLoad();}}}).catch(()=>{});}
 if(!isPdf){$("prnStat").textContent="هذا الملف صورة، هتتطبع كما هي.";prn.n=1;prn.sel=new Set([1]);return;}
 const src=document.querySelector('input[name=prnSrc]:checked').value;
 $("prnStat").textContent="جاري تحميل الصفحات…";
