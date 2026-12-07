@@ -5,57 +5,84 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>نظام شئون الهيئة الأكاديمية — الرئيسية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Cairo:wght@400;700;800&family=Tajawal:wght@400;500;700;800&family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{font-family:'Cairo',Arial,Tahoma,sans-serif;background:#eef1f5;margin:0;color:#111}
-.topbar{background:linear-gradient(135deg,#0d3b8e,#1e5fd6);color:#fff;padding:26px 16px 22px;text-align:center;border-radius:0 0 18px 18px;box-shadow:0 4px 18px rgba(13,59,142,.25)}
-.topbar h1{font-size:21px;font-weight:800;margin:0 0 4px}
-.topbar .sub{font-size:13.5px;opacity:.92}
-.wrap{max-width:1000px;margin:0 auto;padding:20px 14px 30px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.tile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:10px;padding:18px 16px;box-shadow:0 1px 4px #0002;border-right:6px solid #1a5fb4;cursor:pointer;text-decoration:none;color:#111;min-height:96px}
-.tile:hover{box-shadow:0 3px 10px #0003}
-.tile .ic{flex:none;width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#e8eefc}
-.tile .ic svg{width:30px;height:30px}
-.tile b{display:block;font-size:16px;margin-bottom:4px}
-.tile span{font-size:13px;color:#555;line-height:1.5}
-.tile.calc{border-right-color:#2d7a3a}.tile.calc .ic{background:#e5f4e9}
-.tile.arch{border-right-color:#b45309}.tile.arch .ic{background:#fdf0e0}
-.tile.info{border-right-color:#1a5fb4}.tile.info .ic{background:#e8eefc}
-.foot{text-align:center;color:#64748b;font-size:11.5px;margin-top:26px}
-@media (max-width:520px){
-.topbar h1{font-size:17px}
-.topbar .sub{font-size:12px}
-.cards{grid-template-columns:1fr;gap:10px}
-.tile{min-height:84px;padding:14px}
-.tile .ic{width:46px;height:46px}
-.tile b{font-size:15px}
-.tile span{font-size:12px}
-}
+:root{--ufs:1;--uif:'IBM Plex Sans Arabic','Cairo','Tajawal',Tahoma,Arial,sans-serif}
+body{font-family:var(--uif);background:#eef1f7;margin:0;color:#1c2340}
+button,input,select{font-family:inherit}
+.topbar{position:relative;overflow:hidden;background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 88% 85%,rgba(255,255,255,.12),transparent 42%),linear-gradient(135deg,#0a2f78,#1b55c9 62%,#3b82f6);color:#fff;padding:54px 18px 50px;text-align:center;border-radius:0 0 34px 34px;box-shadow:0 14px 34px rgba(10,47,120,.28)}
+.topbar::after{content:'';position:absolute;inset:auto -50px -80px auto;width:260px;height:260px;border-radius:50%;border:40px solid rgba(255,255,255,.07)}
+.topbar .bdg{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 16px;font-size:calc(12.5px*var(--ufs));font-weight:600;margin-bottom:14px;position:relative}
+.topbar h1{font-size:calc(34px*var(--ufs));font-weight:700;margin:0 0 10px;letter-spacing:.2px;position:relative}
+.topbar .sub{font-size:calc(16px*var(--ufs));opacity:.92;position:relative}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 90px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.tile{display:flex;align-items:center;gap:16px;background:#fff;border-radius:22px;padding:22px 20px;border:1px solid #e1e8f5;box-shadow:0 2px 6px rgba(20,40,90,.05),0 10px 24px rgba(20,40,90,.07);cursor:pointer;text-decoration:none;color:inherit;min-height:112px;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s,border-color .18s}
+.tile::before{content:'';position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#1b55c9,#60a5fa);opacity:0;transition:.18s}
+.tile:hover{transform:translateY(-4px);box-shadow:0 4px 10px rgba(20,40,90,.08),0 18px 36px rgba(27,85,201,.2);border-color:#9db8e8}
+.tile:hover::before{opacity:1}
+.ci{flex:none;width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1b55c9,#3b82f6);box-shadow:0 8px 16px rgba(27,85,201,.28)}
+.tile.calc .ci{background:linear-gradient(135deg,#15803d,#4ade80);box-shadow:0 8px 16px rgba(21,128,61,.28)}
+.tile.arch .ci{background:linear-gradient(135deg,#b45309,#f59e0b);box-shadow:0 8px 16px rgba(180,83,9,.28)}
+.ci svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ct{flex:1;min-width:0}
+.ct b{display:block;font-size:calc(18px*var(--ufs));font-weight:700;color:#0a2f78;margin-bottom:6px}
+.ct span{display:block;font-size:calc(13.5px*var(--ufs));line-height:1.75;color:#5b6784}
+.ar{flex:none;width:22px;height:22px;stroke:#9aa8c7;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:.18s}
+.tile:hover .ar{stroke:#1b55c9;transform:translateX(-4px)}
+.foot{text-align:center;color:#64748b;font-size:calc(12px*var(--ufs));margin-top:34px}
+#uigear{position:fixed;left:12px;bottom:12px;z-index:50;margin:0;padding:9px 16px;border:0;border-radius:999px;background:#1a5fb4;color:#fff;box-shadow:0 2px 8px #0004;font-size:13px;cursor:pointer}
+#uipanel{position:fixed;left:12px;bottom:58px;z-index:51;width:min(340px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;border:1.5px solid #1565c0;border-radius:12px;box-shadow:0 4px 18px #0005;padding:12px;display:none;font-size:13px}
+#uipanel h4{margin:10px 0 4px;color:#0d47a1}
+#uipanel .sw{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+#uipanel .sw i{display:block;height:22px;border-radius:4px;border:1px solid #0003;cursor:pointer}
+#uipanel .cr,#uipanel .fsr{display:flex;gap:8px;align-items:center;margin-top:8px}
+#uipanel .cr input[type=color]{width:46px;height:30px;padding:0;border:1px solid #bbb}
+#uipanel .pv{display:inline-block;padding:4px 12px;border-radius:6px;margin-inline-start:auto;color:#fff;background:#1a5fb4}
+#uipanel button{border:0;border-radius:6px;background:#1a5fb4;color:#fff;padding:5px 12px;cursor:pointer}
+@media (max-width:640px){.topbar{padding:38px 14px 34px;border-radius:0 0 26px 26px}.topbar h1{font-size:calc(24px*var(--ufs))}.topbar .sub{font-size:calc(13.5px*var(--ufs))}.cards{grid-template-columns:1fr;gap:12px}.tile{min-height:92px;padding:16px}.ci{width:54px;height:54px;border-radius:16px}}
+@media print{#uigear,#uipanel{display:none!important}}
 </style>
 </head>
 <body>
 <div class="topbar">
+<span class="bdg">جامعة الكويت</span>
 <h1>نظام شئون الهيئة الأكاديمية</h1>
-<div class="sub">جامعة الكويت — الحاسبة والأرشيف وبنك المعلومات في مكان واحد</div>
+<div class="sub">الحاسبة والأرشيف وبنك المعلومات في مكان واحد</div>
 </div>
 <div class="wrap">
 <div class="cards">
-<a class="tile calc" href="calculator.html">
-<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2d7a3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><line x1="8" y1="7" x2="16" y2="7"/><circle cx="8.2" cy="11.5" r="0.4" fill="#2d7a3a"/><circle cx="12" cy="11.5" r="0.4" fill="#2d7a3a"/><circle cx="15.8" cy="11.5" r="0.4" fill="#2d7a3a"/><circle cx="8.2" cy="15" r="0.4" fill="#2d7a3a"/><circle cx="12" cy="15" r="0.4" fill="#2d7a3a"/><circle cx="15.8" cy="15" r="0.4" fill="#2d7a3a"/><circle cx="8.2" cy="18.5" r="0.4" fill="#2d7a3a"/><circle cx="12" cy="18.5" r="0.4" fill="#2d7a3a"/><circle cx="15.8" cy="18.5" r="0.4" fill="#2d7a3a"/></svg></span>
-<span><b>حاسبة مكافأة نهاية الخدمة</b><span>هيئة التدريس، الهيئة الأكاديمية المساندة، المحاضرون — حساب المكافأة وكتاب المالية</span></span>
-</a>
-<a class="tile arch" href="archive.html">
-<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M4.5 8.5v9.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5"/><line x1="10" y1="12.5" x2="14" y2="12.5"/></svg></span>
-<span><b>الأرشيف</b><span>287 مستند — عرض وطباعة وبحث وتصنيف حسب الجهة والتاريخ</span></span>
-</a>
-<a class="tile info" href="info.html">
-<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1a5fb4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.3" y1="15.3" x2="21" y2="21"/></svg></span>
-<span><b>ابحث عن معلومة</b><span>سلالم الرواتب وقوانين العمل — بدلات، حوافز، إجازات، تأمينات</span></span>
-</a>
+<a class="tile calc" href="calculator.html"><i class="ci"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 7h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/></svg></i><div class="ct"><b>حاسبة مكافأة نهاية الخدمة</b><span>هيئة التدريس، الهيئة الأكاديمية المساندة، المحاضرون — حساب المكافأة وكتاب المالية</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a class="tile arch" href="archive.html"><i class="ci"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M4.5 8.5v9.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5"/><path d="M10 12.5h4"/></svg></i><div class="ct"><b>الأرشيف</b><span>287 مستند — عرض وطباعة وبحث وتصنيف حسب الجهة والتاريخ</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a class="tile info" href="info.html"><i class="ci"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/></svg></i><div class="ct"><b>ابحث عن معلومة</b><span>سلالم الرواتب وقوانين العمل — بدلات، حوافز، إجازات، تأمينات</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
 </div>
 <div class="foot">نظام شئون الهيئة الأكاديمية — جامعة الكويت</div>
 </div>
+<button type="button" id="uigear">⚙ إعدادات</button>
+<div id="uipanel"><b>إعدادات المظهر</b> <span style="color:#667">(تتحفظ في المتصفح وتطبق فوراً، ومشتركة مع الحاسبة)</span>
+<div class="fsr"><b>حجم الخط:</b><button type="button" id="fsm">A-</button><span id="fsv">100%</span><button type="button" id="fsp">A+</button></div>
+<div class="fsr"><b>خط الواجهة:</b><select id="uifont"><option value="">IBM Plex Sans Arabic (افتراضي)</option><option value="'Cairo',Tahoma,sans-serif">Cairo</option><option value="'Tajawal',Tahoma,sans-serif">Tajawal</option><option value="'Almarai',Tahoma,sans-serif">Almarai</option><option value="Arial,Tahoma,sans-serif">Arial</option></select></div>
+<div id="uisecs"></div>
+<div class="cr"><button type="button" id="uireset" style="background:#777">رجوع للألوان الأصلية</button></div></div>
+<script>
+(function(){
+var KEY='eos_ui_colors',SECS=[['pg','لون خلفية الصفحة'],['tx','لون عناوين البطاقات'],['ci','لون الأيقونات']];
+var PAL=['#1a5fb4','#0d47a1','#1565c0','#1e88e5','#42a5f5','#00838f','#00897b','#2d7a3a','#43a047','#7cb342','#f9a825','#fb8c00','#ef6c00','#e53935','#c62828','#ad1457','#8e24aa','#5e35b1','#3949ab','#37474f','#546e7a','#78909c','#90a4ae','#b0bec5','#cfd8dc','#eceff1','#ffffff','#fff3cd','#e3f2fd','#d7ccc8','#8d6e63','#4e342e','#000000','#212121','#616161','#9e9e9e','#bdbdbd','#e0e0e0','#ffe0b2','#c8e6c9'];
+var st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function $(i){return document.getElementById(i)}
+function apply(){var c='';if(st.pg)c+='html body{background:'+st.pg+'!important}';if(st.tx)c+='html body .ct b{color:'+st.tx+'!important}';if(st.ci)c+='html body .tile .ci{background:'+st.ci+'!important}';if(st.uf)c+=':root{--uif:'+st.uf+'!important}';var e=$('uiset');if(!e){e=document.createElement('style');e.id='uiset';document.head.appendChild(e)}e.textContent=c;var f=st.fs||1;document.documentElement.style.setProperty('--ufs',f);$('fsv').textContent=Math.round(f*100)+'%';$('uifont').value=st.uf||'';try{localStorage.setItem(KEY,JSON.stringify(st))}catch(x){}}
+var box=$('uisecs');
+SECS.forEach(function(s){var h=document.createElement('div');h.innerHTML='<h4>'+s[1]+'</h4><div class="sw"></div><div class="cr"><span>لون مخصص:</span><input type="color" value="'+(st[s[0]]||'#1a5fb4')+'"><span class="pv">معاينة</span></div>';var sw=h.querySelector('.sw'),pk=h.querySelector('input'),pv=h.querySelector('.pv');
+function setv(v){st[s[0]]=v;pk.value=v;pv.style.background=v;apply()}
+PAL.forEach(function(c){var i=document.createElement('i');i.style.background=c;i.title=c;i.onclick=function(){setv(c)};sw.appendChild(i)});pk.oninput=function(){setv(pk.value)};box.appendChild(h);if(st[s[0]])pv.style.background=st[s[0]]});
+$('uigear').onclick=function(){var p=$('uipanel');p.style.display=p.style.display=='block'?'none':'block'};
+$('fsm').onclick=function(){st.fs=Math.max(.7,Math.round(((st.fs||1)-.1)*10)/10);apply()};
+$('fsp').onclick=function(){st.fs=Math.min(2,Math.round(((st.fs||1)+.1)*10)/10);apply()};
+$('uifont').onchange=function(){st.uf=$('uifont').value;apply()};
+$('uireset').onclick=function(){st={};apply();box.querySelectorAll('.pv').forEach(function(p){p.style.background=''})};
+apply();
+})();
+</script>
 </body>
 </html>
