@@ -116,6 +116,24 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 .filelist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .fileitem{display:flex;justify-content:space-between;align-items:center;border:1px solid #e2e8f0;border-radius:9px;padding:6px 10px;font-size:12px}
 .fileitem button{border:1px solid #cbd5e1;background:#fff;border-radius:7px;padding:2px 10px;font-family:inherit;font-size:11px;cursor:pointer;font-weight:700}
+
+#prnOv .modal{max-width:640px}
+.prn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.prn-row label{font-size:13px;font-weight:700}
+.prn-opt{border:1px solid #cbd5e1;border-radius:10px;padding:6px 11px;font-size:13px;cursor:pointer;background:#f8fafc}
+.prn-opt.dis{opacity:.45;pointer-events:none}
+.prn-opt input{margin-left:5px}
+#prnRange{flex:1;min-width:140px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px;font-family:inherit;direction:ltr;text-align:left}
+#prnThumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0;max-height:46vh;overflow:auto;padding:2px}
+.pth{border:2px solid #e2e8f0;border-radius:8px;padding:3px;text-align:center;cursor:pointer;background:#fff;position:relative}
+.pth.on{border-color:#1d4ed8;background:#eff6ff}
+.pth canvas{width:100%;height:auto;display:block;background:#f1f5f9;min-height:90px}
+.pth span{font-size:11px;font-weight:700;color:#334155;display:block;margin-top:2px}
+.pth .ck{position:absolute;top:5px;right:5px;width:18px;height:18px;border-radius:50%;background:#1d4ed8;color:#fff;font-size:12px;display:none;align-items:center;justify-content:center}
+.pth.on .ck{display:flex}
+#prnStat{font-size:12px;color:#64748b;min-height:16px}
+@page{margin:6mm}
+@media print{#printArea.pdfp{padding:0}#printArea .pp{break-after:page;page-break-after:always;text-align:center}#printArea .pp:last-child{break-after:auto;page-break-after:auto}#printArea .pp img{max-width:100%;max-height:285mm}}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}
 #printArea{display:block;font-family:Arial,Tahoma,sans-serif;direction:rtl;padding:10px}
@@ -295,6 +313,16 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 
 <input type="file" id="batchIn" accept="image/*,.pdf" multiple style="display:none">
 <input type="file" id="addFilesIn" accept="image/*,.pdf" multiple style="display:none">
+<div class="overlay" id="prnOv"><div class="modal" dir="rtl">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0">طباعة الملف</h3><button class="abtn" style="flex:0;min-width:60px" id="prnClose">إغلاق</button></div>
+<div id="prnTitle" style="font-size:12.5px;color:#475569"></div>
+<div class="prn-row" id="prnFileRow" style="display:none"><label>الملف:</label><select id="prnFile" style="padding:7px;border-radius:8px;border:1px solid #cbd5e1;font-family:inherit;max-width:100%"></select></div>
+<div class="prn-row"><label>النسخة:</label><label class="prn-opt"><input type="radio" name="prnSrc" value="orig" checked>الأصل</label><label class="prn-opt" id="prnEnhLbl"><input type="radio" name="prnSrc" value="enh">المحسّنة ✨</label></div>
+<div class="prn-row"><label>الصفحات:</label><input id="prnRange" placeholder="مثال: 1-3,5 (فاضي = الكل)" inputmode="text"><button class="pbtn" id="prnAll">الكل</button><button class="pbtn" id="prnNone">مسح</button></div>
+<div id="prnStat"></div>
+<div id="prnThumbs"></div>
+<div class="prn-row"><button class="pbtn" id="prnGo" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8;padding:9px 18px;font-size:14px">🖨 طباعة الصفحات المحددة</button><button class="pbtn" id="prnSheet">ورقة البيانات فقط</button></div>
+</div></div>
 <div id="printArea"></div>
 <script>
 "use strict";
@@ -776,7 +804,76 @@ CATS.splice(+b.dataset.ci,1);
 for(const r of records)if(r.cat===n){r.cat="";await dbPut(r);}
 await setMeta("cats",CATS);paintCats();});
 // ---------- print ----------
+function enhPathOf(u){return u.replace(/^files\//,"files/enh/").replace(/\.pdf$/i,".enh.pdf");}
+let prn={r:null,doc:null,n:0,sel:new Set(),gen:0,fi:0};
+function prnSrcUrlOf(f){return f.url?f.url:URL.createObjectURL(f.blob);}
+function fmtRange(set){const a=[...set].sort((x,y)=>x-y);const o=[];let i=0;while(i<a.length){let j=i;while(j+1<a.length&&a[j+1]===a[j]+1)j++;o.push(j>i?a[i]+"-"+a[j]:""+a[i]);i=j+1;}return o.join(",");}
+function parseRange(t,n){const set=new Set();t=(t||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/،/g,",");for(const part of t.split(",")){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)continue;let a=+m[1],b=m[2]?+m[2]:a;if(a>b){const q=a;a=b;b=q;}for(let k=Math.max(1,a);k<=Math.min(n,b);k++)set.add(k);}return set;}
+function prnSyncUi(){document.querySelectorAll("#prnThumbs .pth").forEach(e=>e.classList.toggle("on",prn.sel.has(+e.dataset.p)));$("prnRange").value=prn.sel.size===prn.n?"":fmtRange(prn.sel);const k=prn.sel.size;$("prnStat").textContent=prn.n?("المحدد: "+k+" من "+prn.n+" صفحة"):"";$("prnGo").disabled=!k;}
+async function prnLoad(){
+const g=++prn.gen;const r=prn.r;const f=r.files[prn.fi];
+$("prnThumbs").innerHTML="";prn.doc=null;prn.n=0;prn.sel=new Set();prnSyncUi();
+const isPdf=f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
+const enhOk=!!(f&&f.url&&/^files\/.+\.pdf$/i.test(f.url));
+$("prnEnhLbl").classList.add("dis");$("prnEnhLbl").querySelector("input").disabled=true;
+if(enhOk){fetch(enhPathOf(f.url),{method:"HEAD"}).then(rr=>{if(rr.ok&&g===prn.gen){$("prnEnhLbl").classList.remove("dis");$("prnEnhLbl").querySelector("input").disabled=false;}}).catch(()=>{});}
+if(!isPdf){$("prnStat").textContent="هذا الملف صورة، هتتطبع كما هي.";prn.n=1;prn.sel=new Set([1]);return;}
+const src=document.querySelector('input[name=prnSrc]:checked').value;
+$("prnStat").textContent="جاري تحميل الصفحات…";
+try{
+await loadPdfJs();
+let url;
+if(src==="enh"){url=(window.encPdfUrl?await encPdfUrl(enhPathOf(f.url)):enhPathOf(f.url));if(!url){$("prnStat").textContent="تعذّر فتح النسخة المحسّنة.";return;}}
+else url=prnSrcUrlOf(f);
+const doc=await pdfjsLib.getDocument({url}).promise;
+if(g!==prn.gen)return;
+prn.doc=doc;prn.n=doc.numPages;prn.sel=new Set(Array.from({length:prn.n},(_,i)=>i+1));
+const box=$("prnThumbs");
+for(let p=1;p<=prn.n;p++){const d=document.createElement("div");d.className="pth on";d.dataset.p=p;d.innerHTML='<div class="ck">✓</div><canvas></canvas><span>صفحة '+p+'</span>';d.onclick=()=>{if(prn.sel.has(p))prn.sel.delete(p);else prn.sel.add(p);prnSyncUi();};box.appendChild(d);}
+prnSyncUi();
+for(let p=1;p<=prn.n;p++){if(g!==prn.gen)return;const pg=await doc.getPage(p);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:140/v1.width});const cv=box.children[p-1].querySelector("canvas");cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;}
+}catch(e){if(g===prn.gen)$("prnStat").textContent="تعذّر تحميل الملف للطباعة.";}
+}
 function printRec(r){
+prn.r=r;prn.fi=0;
+$("prnTitle").textContent=r.title||"";
+const fs=r.files||[];
+$("prnFileRow").style.display=fs.length>1?"":"none";
+$("prnFile").innerHTML=fs.map((f,i)=>'<option value="'+i+'">'+esc(f.name||("ملف "+(i+1)))+'</option>').join("");
+document.querySelector('input[name=prnSrc][value=orig]').checked=true;
+$("prnOv").classList.add("show");
+if(!fs.length){$("prnStat").textContent="لا توجد ملفات لهذا السجل. استخدم «ورقة البيانات فقط».";$("prnGo").disabled=true;return;}
+prnLoad();}
+$("prnFile").onchange=()=>{prn.fi=+$("prnFile").value;prnLoad();};
+document.querySelectorAll("input[name=prnSrc]").forEach(i=>i.onchange=()=>prnLoad());
+$("prnRange").oninput=()=>{const t=$("prnRange").value.trim();prn.sel=t?parseRange(t,prn.n):new Set(Array.from({length:prn.n},(_,i)=>i+1));document.querySelectorAll("#prnThumbs .pth").forEach(e=>e.classList.toggle("on",prn.sel.has(+e.dataset.p)));$("prnStat").textContent="المحدد: "+prn.sel.size+" من "+prn.n+" صفحة";$("prnGo").disabled=!prn.sel.size;};
+$("prnAll").onclick=()=>{prn.sel=new Set(Array.from({length:prn.n},(_,i)=>i+1));prnSyncUi();};
+$("prnNone").onclick=()=>{prn.sel=new Set();prnSyncUi();};
+$("prnClose").onclick=()=>{prn.gen++;$("prnOv").classList.remove("show");};
+$("prnSheet").onclick=()=>{printSheet(prn.r);};
+$("prnGo").onclick=async()=>{
+const f=prn.r.files[prn.fi];if(!f||!prn.sel.size)return;
+const pa=$("printArea");pa.className="pdfp";pa.innerHTML="";
+try{
+if(!prn.doc){const u=prnSrcUrlOf(f);pa.innerHTML='<div class="pp"><img src="'+u+'"></div>';}
+else{
+$("prnStat").textContent="جاري تجهيز الصفحات للطباعة…";
+for(const p of [...prn.sel].sort((a,b)=>a-b)){
+const pg=await prn.doc.getPage(p);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(1700/v1.width,3)});
+const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+const im=new Image();im.src=cv.toDataURL("image/jpeg",0.92);
+const d=document.createElement("div");d.className="pp";d.appendChild(im);pa.appendChild(d);
+$("prnStat").textContent="جاهز: "+pa.children.length+" من "+prn.sel.size;}
+await Promise.all([...pa.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0));
+}
+const done=()=>{pa.className="";pa.innerHTML="";window.removeEventListener("afterprint",done);};
+window.addEventListener("afterprint",done);
+window.print();
+}catch(e){$("prnStat").textContent="تعذّر تجهيز الطباعة.";pa.className="";pa.innerHTML="";}
+};
+
+function printSheet(r){
 const f0=(r.files||[])[0];
 const imgHtml=(f0&&f0.type!=="application/pdf"&&f0.thumb)?`<img src="${f0.thumb}" style="max-width:60%">`:"";
 $("printArea").innerHTML=`<h2>نظام شئون الهيئة الأكاديمية — الأرشيف</h2>
