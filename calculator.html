@@ -1125,4 +1125,16 @@ var st=D.createElement('div');st.id='estrip';st.className='noprint';st.style.css
 var es=g('estick'),ab=es&&es.querySelector('.abar');if(es&&ab)es.insertBefore(st,ab);
 g('esnew').onclick=function(){window.recSave()};g('esupd').onclick=window.recUpdate;g('esdone').onclick=function(){window.RECCUR=null};
 setInterval(function(){var x=window.RECCUR&&recAll().find(function(y){return y.id==window.RECCUR});var ok=x&&(x.form=='eos'||x.form=='sup'||x.form=='lec'||!x.form);st.style.display=ok?'block':'none';if(ok){var all=recAll(),n=all.filter(function(y){return (y.form||'')+'|'+((y.data.empno)||y.data.name)==(x.form||'')+'|'+((x.data.empno)||x.data.name)}).sort(function(a,b){return a.t-b.t});g('esname').innerHTML='أنت تعدّل <b>'+esc(x.data.name||'')+'</b> (نسخة '+(n.findIndex(function(y){return y.id==x.id})+1)+' من '+n.length+'). «حفظ في السجل» ينشئ نسخة جديدة، و«تحديث هذا السجل» يستبدل هذه النسخة.'}},800);
+})();</script><script>(function(){
+var D=document,g=function(i){return D.getElementById(i)};
+var PRE={'أستاذ مساعد':[460,620],'أستاذ مشارك':[590,750],'أستاذ':[720,880]},POST={'أستاذ مساعد':[745,905],'أستاذ مشارك':[920,1080],'أستاذ':[1140,1300]};
+var css=D.createElement('style');css.textContent='.rngh{font-size:13px;color:#1a5fb4;font-weight:700;margin:2px 0 6px}.rngh.bad{color:#b3261e}.rngh.bad b{color:#b3261e}';D.head.appendChild(css);
+['sal1','sal'].forEach(function(id){var e=g(id);if(!e)return;var h=D.createElement('div');h.className='rngh';h.id='rng_'+id;e.insertAdjacentElement('afterend',h)});
+function pd(t){var m=String(t||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?new Date(Date.UTC(+m[3],+m[2]-1,+m[1])):null}
+function scaleFor(id){if(g('ecat').value!=='fac')return null;var r=g('rank').value;var two=g('g_sal1')&&g('g_sal1').style.display!=='none';if(id==='sal1')return PRE[r]||null;if(two)return POST[r]||null;var e=pd(g('end').value);if(e&&e<Date.UTC(2006,8,1))return PRE[r]||null;return POST[r]||null}
+function chk(){var bad=false;['sal1','sal'].forEach(function(id){var h=g('rng_'+id),e=g(id);if(!h||!e)return;var sc=scaleFor(id);if(!sc||(id==='sal1'&&g('g_sal1').style.display==='none')){h.textContent='';h.className='rngh';return}var v=parseFloat(e.value);var ok=isNaN(v)||(v>=sc[0]&&v<=sc[1]);h.className='rngh'+(ok?'':' bad');h.innerHTML='المسموح لهذه الدرجة: من <b>'+sc[0]+'</b> إلى <b>'+sc[1]+'</b> د.ك'+(ok?'':' — المرتب المدخل ('+v+') خارج مربوط الدرجة، لا يمكن الحساب');if(!ok)bad=true});var p=g('paper');if(p&&g('ecat').value==='fac')p.classList.toggle('blk',bad);if(bad){window.LAST={amt:null,months:null}}}
+window.rngChk=chk;
+var r0=window.render;window.render=function(){var o=r0.apply(this,arguments);try{chk()}catch(e){}return o};
+['sal1','sal','rank','ecat','end','start'].forEach(function(i){var e=g(i);if(e){e.addEventListener('input',function(){setTimeout(chk,0)});e.addEventListener('change',function(){setTimeout(chk,0)})}});
+chk();
 })();</script></body></html>
