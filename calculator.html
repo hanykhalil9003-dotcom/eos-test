@@ -142,7 +142,16 @@ body{font-family:'Cairo','Tajawal',Arial,Tahoma,sans-serif;background:#eef1f7;co
 #uipanel .cr{display:flex;gap:6px;align-items:center;margin-top:6px}
 #uipanel .cr input[type=color]{width:46px;height:30px;padding:0;border:1px solid #bbb}
 #uipanel .pv{display:inline-block;padding:4px 12px;border-radius:6px;margin-inline-start:auto}
-</style><style>#fpaper .fsub{text-decoration:none!important}#fpaper .fsub .fsu{display:inline-block;border-bottom:1.5px solid #000;padding-bottom:1px;line-height:1.35;text-decoration:none}</style></head><body><div id="top"><h1>نظام شئون الهيئة الأكاديمية</h1><div class="topnav"><a class="navbtn" href="index.html">الرئيسية</a><a class="navbtn" href="info.html">ابحث عن معلومة</a><a class="navbtn" href="archive.html">الأرشيف</a></div><button onclick="APP.go('')">الرئيسية</button></div>
+</style><style>#fpaper .fsub{text-decoration:none!important}#fpaper .fsub .fsu{display:inline-block;border-bottom:1.5px solid #000;padding-bottom:1px;line-height:1.35;text-decoration:none}</style><style id="ufsbase">:root{--ufs:1}
+#m-fin .fchip{font-size:calc(13px*var(--ufs))!important;min-height:calc(48px*var(--ufs))!important}
+#m-fin .fchip .v{font-size:calc(15px*var(--ufs))!important;white-space:normal!important;line-height:1.2;overflow-wrap:anywhere}
+#m-fin button:not(.fchip):not(.setx){font-size:calc(14px*var(--ufs))!important}
+#m-fin button.tb{font-size:calc(14px*var(--ufs))!important}
+#m-fin .insbtn{font-size:calc(13px*var(--ufs))!important}
+#m-fin .fgl{font-size:calc(13px*var(--ufs))}
+#uipanel .fsr{display:flex;gap:8px;align-items:center;margin:6px 0}
+#uipanel .fsr button{margin:0!important;padding:4px 14px!important;font-size:16px!important;font-weight:700}
+</style></head><body><div id="top"><h1>نظام شئون الهيئة الأكاديمية</h1><div class="topnav"><a class="navbtn" href="index.html">الرئيسية</a><a class="navbtn" href="info.html">ابحث عن معلومة</a><a class="navbtn" href="archive.html">الأرشيف</a></div><button onclick="APP.go('')">الرئيسية</button></div>
 <div id="home"><div class="hhero"><h2>حاسبة مكافأة نهاية الخدمة</h2><p>اختر النموذج المطلوب — النماذج تحفظ سجلاتها على جهازك فقط</p></div><div class="cards">
 <div class="card" onclick="APP.go('eos')"><b>هيئة التدريس</b><span>مكافأة نهاية الخدمة — غير الكويتيين، فترة واحدة أو فترتان تلقائياً</span></div>
 <div class="card" onclick="APP.go('sup')"><b>الهيئة الأكاديمية المساندة</b><span>مكافأة نهاية الخدمة — غير الكويتيين: مدرسو اللغات ومساعدو المدرسين (8% ثم 12%، حد أقصى مرتب سنتين)</span></div>
@@ -866,7 +875,7 @@ fc.addEventListener('input',ev=>{if(ev.target.id=='fp_cx_0'&&$('fon_cx')&&$('fon
 <script>
 (function(){const w=document.getElementById('fpw'),p=document.getElementById('fpaper');if(!w||!p)return;const f=()=>w.classList.toggle('empty',!p.innerText.replace(/\s+/g,'').length);new MutationObserver(f).observe(p,{childList:true,subtree:true,characterData:true});f();setInterval(f,700)})();
 </script>
-<div id="uigear-wrap"><button type="button" id="uigear" class="setx">⚙ إعدادات</button><div id="uipanel"><b>إعدادات الألوان</b> <span class="note">(تتحفظ في المتصفح وتطبق فوراً)</span><div id="uisecs"></div><div class="cr"><button type="button" class="setx" id="uireset" style="padding:5px 12px!important;background:#777!important">رجوع للألوان الأصلية</button></div></div></div>
+<div id="uigear-wrap"><button type="button" id="uigear" class="setx">⚙ إعدادات</button><div id="uipanel"><b>إعدادات الألوان</b> <span class="note">(تتحفظ في المتصفح وتطبق فوراً)</span><div class="fsr"><b>حجم الخط في الأزرار:</b><button type="button" class="setx" id="fsm">A-</button><span id="fsv">100%</span><button type="button" class="setx" id="fsp">A+</button></div><div id="uisecs"></div><div class="cr"><button type="button" class="setx" id="uireset" style="padding:5px 12px!important;background:#777!important">رجوع للألوان الأصلية</button></div></div></div>
 <script>
 (function(){
 const KEY='eos_ui_colors',SECS=[['fg','لون كتابة الأزرار'],['bg','لون خلفية الأزرار'],['ic','لون خلفية الأيقونات (↑ ↓ × +)']];
@@ -880,7 +889,11 @@ const setv=v=>{st[s[0]]=v;pk.value=v;pv.style.background=s[0]=='fg'?'#1a5fb4':v;
 PAL.forEach(c=>{const i=document.createElement('i');i.style.background=c;i.title=c;i.onclick=()=>setv(c);sw.appendChild(i)});pk.oninput=()=>setv(pk.value);box.appendChild(h);if(st[s[0]]){pv.style.background=s[0]=='fg'?'#1a5fb4':st[s[0]];pv.style.color=s[0]=='fg'?st[s[0]]:'#fff'}});
 document.getElementById('uigear').onclick=()=>{const p=document.getElementById('uipanel');p.style.display=p.style.display=='block'?'none':'block'};
 document.getElementById('uireset').onclick=()=>{st={};apply();box.querySelectorAll('.pv').forEach(p=>{p.style.background='';p.style.color=''})};
-apply();
+function fsApply(){const f=st.fs||1;document.documentElement.style.setProperty('--ufs',f);document.getElementById('fsv').textContent=Math.round(f*100)+'%';try{localStorage.setItem(KEY,JSON.stringify(st))}catch(x){}}
+document.getElementById('fsm').onclick=()=>{st.fs=Math.max(.7,Math.round(((st.fs||1)-.1)*10)/10);fsApply()};
+document.getElementById('fsp').onclick=()=>{st.fs=Math.min(2,Math.round(((st.fs||1)+.1)*10)/10);fsApply()};
+document.getElementById('uireset').onclick=()=>{st={};apply();fsApply();box.querySelectorAll('.pv').forEach(p=>{p.style.background='';p.style.color=''})};
+apply();fsApply();
 const w=document.getElementById('uigear-wrap'),mf=document.getElementById('m-fin');if(mf&&w)mf.appendChild(w);
 })();
 </script>
