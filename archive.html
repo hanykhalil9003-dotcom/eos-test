@@ -228,7 +228,7 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 #pvOv .bar button:disabled{opacity:.4}
 #pvOv .body{flex:1;overflow:auto;display:flex;justify-content:center;padding:8px;-webkit-overflow-scrolling:touch}
 #pvOv .body img{display:block;max-width:100%;height:auto;align-self:flex-start;background:#fff;border-radius:4px}
-#pvOv .stat{color:#fff;font-size:13px}
+#pvOv .vst{color:#fff;font-size:13px;background:none;box-shadow:none;min-width:0;padding:0}
 #printArea{display:none}
 @media print{body>*:not(#printArea){display:none!important}
 #printArea{display:block;font-family:Arial,Tahoma,sans-serif;direction:rtl;padding:10px}
@@ -419,7 +419,7 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
 <div class="prn-row"><button class="pbtn" id="prnGo" style="background:#1d4ed8;color:#fff;border-color:#1d4ed8;padding:9px 18px;font-size:14px">🖨 طباعة الصفحات المحددة</button><button class="pbtn" id="prnSheet">ورقة البيانات فقط</button></div>
 </div></div>
 <div id="pvPop"><span class="pn"></span><img alt=""></div>
-<div id="pvOv" dir="rtl"><div class="bar"><button id="pvClose">إغلاق ✕</button><span class="stat" id="pvStat"></span><button id="pvSel">☐ غير محدد</button></div><div class="body" id="pvBody"><img id="pvImg" alt=""></div><div class="bar"><button id="pvPrev">‹ السابق</button><span class="stat">اضغط على الصفحة أو استخدم الأسهم</span><button id="pvNext">التالي ›</button></div></div>
+<div id="pvOv" dir="rtl"><div class="bar"><button id="pvClose">إغلاق ✕</button><span class="vst" id="pvStat"></span><button id="pvSel">☐ غير محدد</button></div><div class="body" id="pvBody"><img id="pvImg" alt=""></div><div class="bar"><button id="pvPrev">‹ السابق</button><span class="vst">اضغط على الصفحة أو استخدم الأسهم</span><button id="pvNext">التالي ›</button></div></div>
 <div id="printArea"></div>
 <script>
 "use strict";
