@@ -1233,4 +1233,38 @@ function restore(o){if(o.kind=='eos'&&o.eos)restoreEos(o);else if(o.kind=='fin'&
 window.draftClear=function(){try{localStorage.removeItem(K)}catch(e){}};
 var rn=window.recNew;window.recNew=function(){var P=window.PAIR||{};if(ready&&!P.busy)window.draftClear();return rn.apply(this,arguments)};
 setTimeout(function(){try{var raw=localStorage.getItem(K),o=raw&&JSON.parse(raw);if(o&&o.hash==location.hash&&form()==o.kind)restore(o)}catch(e){}ready=true},600);
+})();</script><script>(function(){
+var D=document;
+var MOB=function(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))};
+window.paperPng=async function(srcId,wrapId){var src=D.getElementById(srcId);if(!src)throw new Error('no paper');
+ var W=794,H=Math.max(1123,Math.ceil(src.scrollHeight));
+ var css=Array.prototype.map.call(D.querySelectorAll('style'),function(s){return s.textContent}).join('\n').replace(/@media\s+print/g,'@media xprint');
+ if(srcId=='fpaper'&&typeof window.fit=='function'){try{window.fit()}catch(e){}}
+ var cl=src.cloneNode(true);cl.removeAttribute('style');cl.style.cssText='width:'+W+'px;box-sizing:border-box;background:#fff;margin:0;transform:none;height:auto;overflow:visible;display:block;direction:rtl';
+ var sj=cl.querySelector('.fsub'),so=src.querySelector('.fsub');if(sj&&so){var f0=parseFloat(getComputedStyle(so).fontSize);sj.style.fontSize=(f0*0.9)+'px'}
+ var wrap=D.createElement('div');wrap.setAttribute('id',wrapId||'fpw');wrap.style.cssText='width:'+W+'px;background:#fff;direction:rtl;--mt:'+(D.documentElement.style.getPropertyValue('--mt')||getComputedStyle(src).getPropertyValue('--mt')||'32mm')+';--mb:'+(D.documentElement.style.getPropertyValue('--mb')||getComputedStyle(src).getPropertyValue('--mb')||'28mm');
+ wrap.appendChild(cl);var xml=new XMLSerializer().serializeToString(wrap);
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>'+css.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</style>'+xml+'</div></foreignObject></svg>';
+ var img=new Image();await new Promise(function(ok,no){img.onload=ok;img.onerror=function(){no(new Error('render'))};img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+ var S=2,cv=D.createElement('canvas');cv.width=W*S;cv.height=H*S;var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+ return await new Promise(function(r){cv.toBlob(r,'image/png')})};
+function toast(html,ok){var old=D.getElementById('rectoast');if(old)old.remove();var t=D.createElement('div');t.id='rectoast';t.style.background=ok?'#14803c':'#b45309';t.style.flexWrap='wrap';t.style.justifyContent='center';t.style.maxWidth='min(560px,94vw)';
+ t.innerHTML='<span style="flex:1 1 100%;text-align:center;line-height:1.7">'+html+'</span><button type="button" id="waopen">فتح واتساب ويب</button><button type="button" id="waclose">إغلاق</button>';D.body.appendChild(t);t.querySelector('#waclose').onclick=function(){t.remove()};setTimeout(function(){if(t.parentNode)t.remove()},30000);return t}
+async function copyImg(srcId,wrapId){if(!(navigator.clipboard&&window.ClipboardItem))return {ok:false,blob:null};
+ var p=window.paperPng(srcId,wrapId),blob=null;var pp=p.then(function(b){blob=b;return b});
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':pp})]);return {ok:true,blob:blob}}catch(e){try{blob=await pp}catch(x){}return {ok:false,blob:blob,err:String(e)}}}
+function dl(blob,name){var a=D.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;D.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
+var MSG='تم نسخ الكتاب كصورة، اضغط Ctrl+V في واتساب';
+var finwa=window.FIN&&window.FIN.wa;
+if(finwa)window.FIN.wa=async function(){if(MOB())return finwa.apply(this,arguments);
+ var r=await copyImg('fpaper','fpw');await finwa.apply(this,arguments);
+ var t=D.getElementById('rectoast');if(t){var sp=t.querySelector('span');if(sp)sp.innerHTML=(r.ok?'<b>'+MSG+'</b><br>':'<b>تعذر نسخ الصورة تلقائياً.</b><br>')+sp.innerHTML}window.WA_IMG={ok:r.ok,size:r.blob?r.blob.size:0}};
+var recwa=window.recWA;
+window.recWA=async function(){if(MOB())return recwa.apply(this,arguments);
+ var u='',o=window.open;window.open=function(x){u=x};try{recwa.apply(this,arguments)}finally{window.open=o}
+ if(!u)return;var txt=decodeURIComponent(u.split('text=')[1]||'');
+ var r=await copyImg('paper','pw');var url='https://web.whatsapp.com/send?text='+encodeURIComponent(txt);var w=window.open(url,'_blank');
+ var nm='EOS-letter-'+((D.getElementById('empno')||{}).value||'eos').trim()+'.png';if(r.blob)dl(r.blob,nm);
+ var t=toast((r.ok?'<b>'+MSG+'</b>':'<b>تعذر نسخ الصورة تلقائياً. تم تنزيل الصورة باسم '+nm+' - أرفقها في واتساب.</b>')+(w?'':'<br>المتصفح منع فتح النافذة: اضغط «فتح واتساب ويب».'),r.ok);
+ t.querySelector('#waopen').onclick=function(){window.open(url,'_blank')};window.WA_IMG={ok:r.ok,size:r.blob?r.blob.size:0}};
 })();</script></body></html>
