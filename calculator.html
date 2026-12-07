@@ -121,6 +121,11 @@ body{font-family:'Cairo','Tajawal',Arial,Tahoma,sans-serif;background:#eef1f7;co
 .tbox .tsec{font-weight:700;margin:8px 0 2px;color:#12355b}
 .tbox button.tb{margin:0 2px;padding:3px 9px;font-size:12px}
 #fp_sum_0,#fp_lv_0{background:#eef1f5;color:#444}
+</style><style>
+#fchips{grid-template-columns:repeat(3,minmax(0,1fr))!important}.fchip{min-width:0}#fchips .fchip .v{min-width:0}#fpw.empty #fpaper{display:none}
+#fpw.empty{min-height:160px;width:794px;max-width:100%;box-sizing:border-box;border:2px dashed #9fb3d1;border-radius:10px;background:#f4f8ff;display:flex;align-items:center;justify-content:center}
+#fpw.empty::before{content:'معاينة الكتاب تظهر هنا بعد استكمال الاسم والرقم الوظيفي وباقي البيانات المطلوبة';color:#4a6590;font-weight:bold;font-size:15px;padding:20px;text-align:center}
+@media screen and (min-width:851px){#m-fin .wrap{max-width:none;width:100%;box-sizing:border-box;padding:12px 20px}#m-fin .panel{flex:1 1 560px;min-width:0}#m-fin #fpw{margin:0 auto}}@media screen and (min-width:1450px){#m-fin .wrap{display:grid;grid-template-columns:minmax(0,1fr) 794px;column-gap:20px;align-items:start}#m-fin .wrap>.panel{grid-column:1;grid-row:1/span 6;margin:0}#m-fin .wrap>*:not(.panel){grid-column:2;margin-left:0;margin-right:0}#m-fin #fpw{margin:0}}
 </style></head><body><div id="top"><h1>نظام شئون الهيئة الأكاديمية</h1><div class="topnav"><a class="navbtn" href="index.html">الرئيسية</a><a class="navbtn" href="info.html">ابحث عن معلومة</a><a class="navbtn" href="archive.html">الأرشيف</a></div><button onclick="APP.go('')">الرئيسية</button></div>
 <div id="home"><div class="hhero"><h2>حاسبة مكافأة نهاية الخدمة</h2><p>اختر النموذج المطلوب — النماذج تحفظ سجلاتها على جهازك فقط</p></div><div class="cards">
 <div class="card" onclick="APP.go('eos')"><b>هيئة التدريس</b><span>مكافأة نهاية الخدمة — غير الكويتيين، فترة واحدة أو فترتان تلقائياً</span></div>
@@ -802,4 +807,6 @@ fc.addEventListener('change',ev=>{const id=ev.target.id;if((id=='fon_sal'||id=='
 fc.addEventListener('input',ev=>{if(ev.target.id=='fp_cx_0'&&$('fon_cx')&&$('fon_cx').checked)cxAuto()});
 })();
 </script>
-</body></html>
+<script>
+(function(){const w=document.getElementById('fpw'),p=document.getElementById('fpaper');if(!w||!p)return;const f=()=>w.classList.toggle('empty',!p.innerText.replace(/\s+/g,'').length);new MutationObserver(f).observe(p,{childList:true,subtree:true,characterData:true});f();setInterval(f,700)})();
+</script></body></html>
