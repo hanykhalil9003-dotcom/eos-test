@@ -541,7 +541,7 @@ async function loadTexts2(){
 if(TEXTS2||TEXTS2_TRIED)return;
 TEXTS2_TRIED=true;
 try{const r=await fetch(TEXTS2_URL);TEXTS2=await r.json();}catch(e){TEXTS2=null;}}
-$2('enhBtn').onclick=()=>{
+$('enhBtn').onclick=()=>{
 if(!curEnhUrl)return;
 enhMode=!enhMode;
 curFileUrl=enhMode?curEnhUrl:curOrigUrl;
