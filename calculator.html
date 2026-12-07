@@ -1137,4 +1137,30 @@ window.rngChk=chk;
 var r0=window.render;window.render=function(){var o=r0.apply(this,arguments);try{chk()}catch(e){}return o};
 ['sal1','sal','rank','ecat','end','start'].forEach(function(i){var e=g(i);if(e){e.addEventListener('input',function(){setTimeout(chk,0)});e.addEventListener('change',function(){setTimeout(chk,0)})}});
 chk();
+})();</script><script>(function(){
+var D=document,$=function(i){return D.getElementById(i)},P=D.querySelector('#m-eos .panel');if(!P)return;
+var css=D.createElement('style');css.textContent='#echips .fgrp .gi{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}#m-eos .fchip{font-size:calc(13px*var(--ufs,1))!important;min-height:calc(48px*var(--ufs,1))!important}#m-eos .fchip .v{font-size:calc(15px*var(--ufs,1))!important;white-space:normal!important;line-height:1.2;overflow-wrap:anywhere}#m-eos .fpop2{margin:6px 0}#esearch{margin:6px 0}#esearch input{width:100%;box-sizing:border-box}#esres{max-height:180px;overflow:auto}#esres .ri{padding:6px 8px;border:1px solid #cfd8e3;border-radius:6px;margin:3px 0;cursor:pointer;background:#fff}';D.head.appendChild(css);
+var kids=Array.prototype.slice.call(P.children),h2=P.querySelector('h2'),start=kids.indexOf(h2)+1,units=[],cur=null;
+for(var i=start;i<kids.length;i++){var e=kids[i];if(e.id=='ovf'||e.id=='exhint'||e.id=='mode'||e.id=='rngh')continue;
+ if(e.classList.contains('rec')||e.id=='enote'||e.classList.contains('note'))break;
+ if(e.tagName=='LABEL'){cur={els:[e],title:e.textContent.trim()};units.push(cur);continue}
+ if(e.tagName=='DIV'&&e.querySelector('label')&&!e.classList.contains('rngh')&&e.id){var lb=e.querySelector('label');units.push({els:[e],title:lb.textContent.trim(),wrap:e});cur=null;continue}
+ if(cur)cur.els.push(e)}
+function ctl(u){for(var i=0;i<u.els.length;i++){var e=u.els[i];if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName))return e;var c=e.querySelector&&e.querySelector('input,select,textarea');if(c)return c}return null}
+var REQ={name:1,empno:1,nat:1,start:1,end:1,sal:1};
+var GR=[['الموظف',['title','name','empno','nat','ctype','ecat','rank']],['التواريخ والخدمة',['start','reason','end','lrs','exy','exp']],['الراتب',['sal1','sal','rep']],['الطباعة والملاحظات',['notes','fs','mt','mb']]];
+var bar=D.createElement('div');bar.id='echips';var pops=D.createElement('div');pops.id='epopzone';
+var sr=D.createElement('div');sr.id='esearch';sr.innerHTML='<input id="esq" placeholder="بحث عن موظف محفوظ بالاسم أو الرقم الوظيفي (يعبّئ الحقول)"><div id="esres"></div>';
+h2.parentNode.insertBefore(pops,h2.nextSibling);h2.parentNode.insertBefore(bar,pops);h2.parentNode.insertBefore(sr,bar);
+var GI={};GR.forEach(function(g){var f=D.createElement('div');f.className='fgrp';f.innerHTML='<span class="fgl">'+g[0]+'</span><div class="gi"></div>';bar.appendChild(f);g[1].forEach(function(k){GI[k]=f.querySelector('.gi')})});
+var T=[];
+units.forEach(function(u){var c=ctl(u);if(!c)return;var id=c.id||'';var pop=D.createElement('div');pop.className='fpop2';pop.id='epg_'+id;pop.style.display='none';u.els.forEach(function(e){pop.appendChild(e)});pops.appendChild(pop);
+ var b=D.createElement('button');b.type='button';b.className='fchip'+(REQ[id]?' reqd':' faded');b.id='ec_'+id;b.innerHTML=u.title.replace(/\s*\(.*$/,'')+': <span class="v"></span>';
+ b.onclick=function(){D.querySelectorAll('#epopzone .fpop2').forEach(function(p){p.style.display=(p===pop&&p.style.display=='none')?'':'none'});refresh();if(pop.style.display!='none'){try{c.focus({preventScroll:true})}catch(x){}}};
+ (GI[id]||bar.lastChild.querySelector('.gi')).appendChild(b);T.push({id:id,c:c,b:b,u:u,pop:pop})});
+function val(c){if(c.tagName=='SELECT')return c.selectedIndex>=0?c.options[c.selectedIndex].textContent:'—';return (c.value||'').toString().trim()||'—'}
+function refresh(){T.forEach(function(t){var hid=t.u.wrap&&t.u.wrap.style.display=='none';t.b.style.display=hid?'none':'';if(hid)t.pop.style.display='none';var v=t.b.querySelector('.v');v.textContent=val(t.c);if(t.b.dataset.def===undefined)t.b.dataset.def=v.textContent;t.b.classList.toggle('fresh',v.textContent!==t.b.dataset.def);t.b.classList.toggle('miss',!!REQ[t.id]&&(t.c.value||'').toString().trim()==''&&!hid);t.b.classList.toggle('open',t.pop.style.display!='none')})}
+window.eosChipRefresh=refresh;
+P.addEventListener('input',refresh);P.addEventListener('change',refresh);setInterval(refresh,700);refresh();
+var q=$('esq'),res=$('esres');q.addEventListener('input',function(){var s=q.value.trim();res.innerHTML='';if(!s)return;var all=recAll().filter(function(x){return !x.arch&&(x.form=='eos'||x.form=='sup'||x.form=='lec'||!x.form)&&((x.data.name||'').indexOf(s)>=0||String(x.data.empno||'').indexOf(s)>=0)}).slice(0,8);all.forEach(function(x){var d=D.createElement('div');d.className='ri';d.textContent=(x.data.name||'بدون اسم')+(x.data.empno?' ('+x.data.empno+')':'')+' - '+(x.form||'eos')+' - '+new Date(x.t).toLocaleDateString('en-GB');d.onclick=function(){if(x.form&&x.form!=curForm())APP.open(x.id);else recLoad(x.id);res.innerHTML='';q.value='';setTimeout(refresh,300)};res.appendChild(d)});if(!all.length)res.innerHTML='<div class="note">لا توجد نتائج</div>'});
 })();</script></body></html>
