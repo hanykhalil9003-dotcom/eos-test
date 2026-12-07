@@ -218,7 +218,7 @@ html body #home .card:hover .ar{stroke:#1b55c9;transform:translateX(-4px)}
 <label>سبب انتهاء الخدمة</label><select id="reason"><option>انتهاء العقد</option><option>بلوغ السن القانوني</option><option>انتهاء إعارة</option><option>إنهاء خدمات</option><option>استقالة ملتزمة</option><option value="استقالة غير ملتزمة">استقالة غير ملتزمة (بدون الإخطار المطلوب: خصم 25%)</option><option>فصل تأديبي</option><option>وفاة</option></select>
 <label>تاريخ انتهاء الخدمة</label><input id="end" type="text" inputmode="text" dir="ltr" placeholder="d/m/yyyy" autocomplete="off"><div class="err" id="e_end"></div>
 <div id="g_sal1" style="display:none"><label>آخر مرتب أساسي حتى 31/8/2006 (الفترة الأولى) د.ك</label><input id="sal1" type="number" step="0.001"></div><label id="lbl_sal">آخر مرتب أساسي (د.ك)</label><input id="sal" type="number" step="0.001"><div class="note" id="mode" style="font-weight:bold;color:#1a5fb4"></div><div id="scaleerr" style="color:#b3261e;font-weight:bold;margin:4px 0"></div>
-<div id="x1" style="display:none"><label>تاريخ بداية آخر تجديد للعقد (يوم/شهر/سنة)</label><input id="lrs" type="text" inputmode="text" dir="ltr" placeholder="1/1/2026" autocomplete="off"><div class="err" id="e_lrs"></div></div><div id="x2" style="display:none"><label>بدل التمثيل (إن وجد) د.ك</label><input id="rep" type="number" step="0.001" value="0"></div><label>ملاحظات (نص القرار)</label><textarea id="notes" rows="3" placeholder="قرار الأستاذ الدكتور / مدير الجامعة رقم (...) بتاريخ ... في شأن ..."></textarea>
+<div id="x1" style="display:none"><label>تاريخ بداية آخر تجديد للعقد (يوم/شهر/سنة)</label><input id="lrs" type="text" inputmode="text" dir="ltr" placeholder="1/1/2026" autocomplete="off"><div class="err" id="e_lrs"></div></div><div id="x2" style="display:none"><label>بدل التمثيل (إن وجد) د.ك</label><input id="rep" type="number" step="0.001" value="0"></div><label>ملاحظات (نص القرار)</label><textarea id="notes" rows="3" placeholder="قرار الأستاذ الدكتور / مدير الجامعة رقم (...) بتاريخ ... في شأن ..."></textarea><label>مسمى التوقيع (في آخر الورقة)</label><input id="sigt" list="sigtl" value="القائم بأعمال مدير إدارة شئون الهيئة الأكاديمية" oninput="go()"><datalist id="sigtl"><option value="القائم بأعمال مدير إدارة شئون الهيئة الأكاديمية"><option value="مدير إدارة شئون الهيئة الأكاديمية"></datalist><div class="row" style="display:flex;gap:8px;margin:4px 0"><button type="button" class="b3" onclick="document.getElementById('sigt').value='القائم بأعمال مدير إدارة شئون الهيئة الأكاديمية';go()">القائم بأعمال</button><button type="button" class="b3" onclick="document.getElementById('sigt').value='مدير إدارة شئون الهيئة الأكاديمية';go()">مدير (أصيل)</button></div>
 <div id="g_exp" style="display:none"><label>المدة التي لا تدخل في الحساب تخص أي فترة؟</label><select id="exp"><option value="2">الفترة الثانية</option><option value="1">الفترة الأولى</option></select></div><label>مدة لا تدخل في الحساب (إجازات خاصة أكثر من 15 يوم، انقطاعات، مهمات علمية بدون راتب)</label>
 <div class="row3"><div><input id="exy" type="number" min="0" value="0"><span class="note">سنة</span></div><div><input id="exm" type="number" min="0" value="0"><span class="note">شهر</span></div><div><input id="exd" type="number" min="0" value="0"><span class="note">يوم</span></div></div>
 <label>حجم الخط في الطباعة (%)</label><div style="display:flex;gap:6px"><button type="button" style="margin:0;width:20%" onclick="fsb(-3)">−</button><input id="fs" type="number" min="60" max="130" step="1" value="95" style="text-align:center"><button type="button" style="margin:0;width:20%" onclick="fsb(3)">+</button></div><label>هامش أعلى للورق الرسمي (مم)</label><input id="mt" type="number" min="0" value="32"><label>هامش أسفل للورق الرسمي (مم)</label><input id="mb" type="number" min="0" value="28"><div id="ovf" class="warn" style="font-weight:bold"></div><div class="note" id="exhint" style="font-weight:bold;color:#1a5fb4"></div>
@@ -247,7 +247,7 @@ function toWords(n){
 function amountWords(v){
  const fils=Math.round(v*1000);const d=Math.floor(fils/1000),f=fils%1000;
  let s='فقط مبلغ وقدره '+toWords(d)+' ديناراً كويتياً';
- if(f)s+=' وفلساً\u0640'+String(f).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]);
+ if(f)s+=' وفلسـ'+String(f).padStart(3,'0')+'ـاً';
  return s+' لاغير';
 }
 // inclusive-end duration y/m/d
@@ -370,7 +370,7 @@ function renderA(){
  ${err?'<div class="warn">'+err+'</div>':''}
  ${isSup()&&r&&r.capHit&&!extra?'':`<div class="net"><span class="lbl">صافى المكافأة</span><span class="eq">=</span><span class="res">${amt}</span></div>`}
  <div class="words">${r?'( '+amountWords(amt0)+' )':''}</div>
- <div class="sig"><span>المحاسب</span><span>المدقق</span><span>رئيس القسم</span><span>القائم بأعمال مدير إدارة شئون الهيئة الأكاديمية</span></div></div>`;
+ <div class="sig"><span>المحاسب</span><span>المدقق</span><span>رئيس القسم</span><span>${esc(($('sigt')&&$('sigt').value.trim())||'القائم بأعمال مدير إدارة شئون الهيئة الأكاديمية')}</span></div></div>`;
 }
 function renderB(){
  const ps=parseD($('start').value),pe=parseD($('end').value);
@@ -434,7 +434,7 @@ function renderB(){
  ${err?'<div class="warn">'+err+'</div>':''}
  ${isSup()&&r&&r.capHit&&!extra?'':`<div class="net"><span class="lbl">صافى المكافأة</span><span class="eq">=</span><span class="res">${amt}</span></div>`}
  <div class="words">${r?'( '+amountWords(amt0)+' )':''}</div>
- <div class="sig"><span>المحاسب</span><span>المدقق</span><span>رئيس القسم</span><span>القائم بأعمال مدير إدارة شئون الهيئة الأكاديمية</span></div></div>`;
+ <div class="sig"><span>المحاسب</span><span>المدقق</span><span>رئيس القسم</span><span>${esc(($('sigt')&&$('sigt').value.trim())||'القائم بأعمال مدير إدارة شئون الهيئة الأكاديمية')}</span></div></div>`;
 }
 function render(){
  const ps=parseD($('start').value),pe=parseD($('end').value),S2=new Date(Date.UTC(2006,8,1));
@@ -456,7 +456,7 @@ function fit(){document.documentElement.style.setProperty('--fs',Math.max(.6,Mat
 window.addEventListener('resize',fit);window.addEventListener('beforeprint',()=>{$('paper').style.zoom='';$('paper').style.transform='';$('pw').style.height='';shrink();chk()});window.addEventListener('afterprint',fit);
 document.querySelectorAll('input,select,textarea').forEach(x=>x.addEventListener('input',()=>{fit();render();shrink();chk()}));fit();render();shrink();chk();
 
-const FIELDS=['ecat','sal1','exp','title','name','empno','nat','start','ctype','rank','reason','end','sal','lrs','rep','notes','exy','exm','exd','fs','mt','mb'];
+const FIELDS=['ecat','sal1','exp','title','name','empno','nat','start','ctype','rank','reason','end','sal','lrs','rep','notes','sigt','exy','exm','exd','fs','mt','mb'];
 let curId=null;const KEY='app_records_v1';try{if(!localStorage.getItem(KEY)&&localStorage.getItem('eos_records_v1')){localStorage.setItem(KEY,JSON.stringify(JSON.parse(localStorage.getItem('eos_records_v1')).map(x=>Object.assign({form:'eos'},x))))}}catch(e){}
 function recAll(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
 function recPut(a){try{localStorage.setItem(KEY,JSON.stringify(a));return true}catch(e){say('تعذر الحفظ في هذا المتصفح');return false}}
