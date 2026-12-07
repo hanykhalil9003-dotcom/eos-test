@@ -363,7 +363,7 @@ const catB=r.cat?`<span class="bdg" style="background:${catColor(r.cat)}">${esc(
 const topB=r.topic?`<span class="bdg topicb">${esc(r.topic)}</span>`:"";
 const dupB=dupN>1?`<span class="dupb">نفس المحتوى ×${dupN}</span>`:"";
 const authB=r.auth?`<span class="bdg authb">${esc(r.auth)}</span>`:`<span class="bdg st-nocat">الجهة غير واضحة</span>`;
-const ddLine=`<div class="meta dts">${r.ddate?`📅 القرار: ${fmtDate(r.ddate)}`:`<span class="dtmiss">📅 القرار: غير واضح</span>`}${r.edate?` — ⚡ النفاذ: ${fmtDate(r.edate)}`:` — <span class="dtmiss">⚡ النفاذ: غير واضح</span>`}</div>`;
+const ddLine=`<div class="meta dts">${r.ddate?`📅 القرار: ${fmtDate(r.ddate)}`:`<span class="dtmiss">📅 القرار: غير واضح</span>`}${r.edate?` — ⚡ النفاذ: ${fmtDate(r.edate)}`:` — <span class="dtmiss">⚡ لم يُذكر تاريخ السريان</span>`}</div>`;
 return `<div class="card" data-id="${r.id}">
 <div class="thumb" data-act="preview">${thumb}<span class="ftype">${nf} ملف</span></div>
 <div class="body">
