@@ -829,6 +829,9 @@ window.finChipRefresh=function(){
   });
 };
 const mf=$('m-fin');
+mf.addEventListener('click',ev=>{try{const t=ev.target;if(!t||!t.closest)return;let pop=null;const ch=t.closest('.fchip');if(ch&&ch.id&&ch.id.indexOf('fc_')==0){const p=$('fpg_'+ch.id.slice(3));if(p&&p.style.display!='none')pop=p}else{const col=t.closest('#fcols .col');if(col&&!t.closest('#fcols .col input,#fcols .col select,#fcols .col textarea')){const cb=col.querySelector('input[type=checkbox]');const id=cb&&cb.id?cb.id.replace(/^fon_/,''):'';const p=id?$('fpb_'+id):null;if(p&&p.style.display!='none')pop=p}}
+if(!pop)return;const f=Array.from(pop.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=button]):not([type=file]),textarea,.rte')).find(e=>!e.disabled&&!e.readOnly&&e.getClientRects().length)||Array.from(pop.querySelectorAll('select')).find(e=>!e.disabled&&e.getClientRects().length);
+if(f){f.scrollIntoView({block:'center'});try{f.focus({preventScroll:true})}catch(x){f.focus()}}else pop.scrollIntoView({block:'start'})}catch(x){}});
 mf.addEventListener('input',()=>{window.finChipRefresh();window.finColRefresh&&window.finColRefresh()});
 mf.addEventListener('change',ev=>{window.finChipRefresh();window.finColRefresh&&window.finColRefresh();if(ev.target&&(ev.target.id=='fon_ent'||ev.target.id=='frec'))window.entTickSync&&window.entTickSync()});
 // ---- G45: columns + insurances as chips ----
