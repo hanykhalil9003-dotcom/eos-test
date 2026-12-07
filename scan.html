@@ -298,19 +298,23 @@ for(i=n-1;i>=0;i--){var s=b[i];for(j=i+1;j<n;j++)s-=A[i][j]*xs[j];xs[i]=s/A[i][i
 return xs;
 }
 function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+function cw(t,a){var t2=t*t,t3=t2*t;a[0]=-0.5*t3+t2-0.5*t;a[1]=1.5*t3-2.5*t2+1;a[2]=-1.5*t3+2*t2+0.5*t;a[3]=0.5*t3-0.5*t2}
 function warp(src,q){
 var W=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),H=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));
 var rr=Math.max(W,H)/Math.min(W,H);if(Math.abs(rr-A4)/A4<0.06){if(W<=H)W=H/A4;else H=W/A4;}
 var s=Math.min(1,MAXOUT/Math.max(W,H));W=Math.max(50,Math.round(W*s));H=Math.max(50,Math.round(H*s));
 var hh=solveH(q,[[0,0],[W,0],[W,H],[0,H]]),out=mk(W,H),ox=out.getContext('2d'),od=ox.createImageData(W,H),o=od.data;
 var sc=src.getContext('2d'),sd=sc.getImageData(0,0,src.width,src.height).data,sw=src.width,sh=src.height;
-var x,y,p=0;
+var x,y,p=0,ax=new Float32Array(4),ay=new Float32Array(4),xs=new Int32Array(4),ys=new Int32Array(4);
 for(y=0;y<H;y++)for(x=0;x<W;x++){
 var den=hh[6]*x+hh[7]*y+1,u=(hh[0]*x+hh[1]*y+hh[2])/den,v=(hh[3]*x+hh[4]*y+hh[5])/den;
 if(u<0)u=0;if(v<0)v=0;if(u>sw-1.001)u=sw-1.001;if(v>sh-1.001)v=sh-1.001;
-var x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i0=(y0*sw+x0)*4,i1=i0+4,i2=i0+sw*4,i3=i2+4;
-for(var c=0;c<3;c++){
-o[p+c]=(sd[i0+c]*(1-fx)+sd[i1+c]*fx)*(1-fy)+(sd[i2+c]*(1-fx)+sd[i3+c]*fx)*fy;}
+var x0=u|0,y0=v|0,fx=u-x0,fy=v-y0;
+cw(fx,ax);cw(fy,ay);
+for(var t=0;t<4;t++){var xx=x0-1+t,yy=y0-1+t;xs[t]=xx<0?0:xx>sw-1?sw-1:xx;ys[t]=yy<0?0:yy>sh-1?sh-1:yy}
+for(var c=0;c<3;c++){var acc=0;
+for(var j=0;j<4;j++){var rowb=ys[j]*sw,rs=0;for(var m=0;m<4;m++)rs+=ax[m]*sd[(rowb+xs[m])*4+c];acc+=ay[j]*rs}
+o[p+c]=acc<0?0:acc>255?255:acc}
 o[p+3]=255;p+=4;
 }
 ox.putImageData(od,0,0);return out;
@@ -387,39 +391,63 @@ a[y*sw+x]=s1/n;a2[y*sw+x]=s2/n}
 var r=Math.max(5,Math.round(Math.max(w,h)/80/f));
 return {m:boxBlurGray(a,sw,sh,r),m2:boxBlurGray(a2,sw,sh,r),f:f,sw:sw,sh:sh};
 }
+function bilateral(Y,w,h,sr){
+var o=new Float32Array(Y),lut=new Float32Array(256),k,dy,dx,ws=new Float32Array(25);
+for(k=0;k<256;k++)lut[k]=Math.exp(-k*k/(2*sr*sr));
+for(dy=-2;dy<=2;dy++)for(dx=-2;dx<=2;dx++)ws[(dy+2)*5+dx+2]=Math.exp(-(dx*dx+dy*dy)/3.9);
+for(var y=2;y<h-2;y++){var p=y*w+2;for(var x=2;x<w-2;x++,p++){
+var c=Y[p],sm=0,wt=0,q=0;
+for(dy=-2;dy<=2;dy++){var rb=p+dy*w;for(dx=-2;dx<=2;dx++){var v=Y[rb+dx],df=v>c?v-c:c-v;if(df>255)df=255;var g=ws[q++]*lut[df|0];sm+=g*v;wt+=g}}
+o[p]=sm/wt}}
+return o;
+}
+function gblur(a,w,h,r){return boxBlurGray(boxBlurGray(boxBlurGray(a,w,h,r),w,h,r),w,h,r)}
 function applyFilter(base,f){
 if(f==='orig')return base;
 var w=base.width,h=base.height,ctx=base.getContext('2d'),id=ctx.getImageData(0,0,w,h),d=id.data,i,n=w*h;
 var out=mk(w,h),ox=out.getContext('2d');
-if(f==='color'||f==='noshadow'||f==='nomarks'){
-var bg=bgEstimate(d,w,h,3);
-var nm=f==='nomarks',ns=f==='noshadow';
-for(var y=0;y<h;y++)for(var x=0;x<w;x++){var p=(y*w+x)*4;
-var r0=0,g0=0,b0=0,vv=[0,0,0];
-for(var c=0;c<3;c++){var b=sampleBg(bg,c,x,y);if(b<40)b=40;
-var v=d[p+c]/b*255*1.0;
-vv[c]=v}
+var isCol=(f==='color'||f==='noshadow'||f==='nomarks');
+var Y=new Float32Array(n),Cr=null,Cb=null;
+if(isCol){
+var bg=bgEstimate(d,w,h,3),nm=(f==='nomarks');
+for(var y=0;y<h;y++)for(var x=0;x<w;x++){var p=(y*w+x)*4,vv=[0,0,0];
+for(var c=0;c<3;c++){var b=sampleBg(bg,c,x,y);if(b<40)b=40;var v=d[p+c]/b*255;vv[c]=v>255?255:v}
 if(nm){var mxv=Math.max(vv[0],vv[1],vv[2]),mnv=Math.min(vv[0],vv[1],vv[2]);
 if(mxv-mnv>38&&mnv>60){vv[0]=vv[1]=vv[2]=255}else{var gv=(vv[0]+vv[1]+vv[2])/3;vv[0]=vv[1]=vv[2]=gv}}
-for(var c2=0;c2<3;c2++){var v3=vv[c2];
-if(ns){v3=v3>205?255:255*Math.pow(v3/205,1.5)}
-else if(nm){v3=v3>215?255:255*Math.pow(v3/215,1.35)}
-else{v3=v3>235?255:v3;v3=255*Math.pow(v3/255,1.25)}
-d[p+c2]=v3<0?0:v3>255?255:v3}}
-sharpen(id,w,h,0.55);
+d[p]=vv[0];d[p+1]=vv[1];d[p+2]=vv[2]}
 }else{
-var gr=new Uint8ClampedArray(n);
-for(i=0;i<n;i++){var q=i*4;gr[i]=0.299*d[q]+0.587*d[q+1]+0.114*d[q+2];d[q]=gr[i]}
-var bg2=bgEstimate(d,w,h,1),bs=null;
-if(f==='bw'){var nv=new Uint8ClampedArray(n);for(i=0;i<n;i++){var bb=sampleBg(bg2,0,i%w,(i/w)|0);if(bb<40)bb=40;nv[i]=gr[i]/bb*255}bs=sauvolaStats(nv,w,h)}
-for(var y2=0;y2<h;y2++)for(var x2=0;x2<w;x2++){var k=y2*w+x2,b2=sampleBg(bg2,0,x2,y2);if(b2<40)b2=40;
-var r=gr[k]/b2;
-var v2;
-if(f==='bw'){var ix=Math.min(bs.sw-1,(x2/bs.f)|0),iy=Math.min(bs.sh-1,(y2/bs.f)|0),mm=bs.m[iy*bs.sw+ix],sd=Math.sqrt(Math.max(0,bs.m2[iy*bs.sw+ix]-mm*mm)),vv2=r*255,T=mm*(1+0.25*(sd/128-1));v2=(vv2<T&&vv2<228)?0:255}
-else{v2=r*255;v2=v2>235?255:v2;v2=255*Math.pow(v2/255,1.3)}
-v2=v2<0?0:v2>255?255:v2;
-var pp=k*4;d[pp]=d[pp+1]=d[pp+2]=v2;d[pp+3]=255}
-if(f==='gray')sharpen(id,w,h,0.55);
+for(i=0;i<n;i++){var q0=i*4;d[q0]=0.299*d[q0]+0.587*d[q0+1]+0.114*d[q0+2]}
+var bg2=bgEstimate(d,w,h,1);
+for(var y2=0;y2<h;y2++)for(var x2=0;x2<w;x2++){var k=y2*w+x2,b2=sampleBg(bg2,0,x2,y2);if(b2<40)b2=40;var r=d[k*4]/b2*255;d[k*4]=r>255?255:r;d[k*4+1]=d[k*4];d[k*4+2]=d[k*4]}
+}
+for(i=0;i<n;i++)Y[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+if(isCol){
+Cr=new Float32Array(n);Cb=new Float32Array(n);
+for(i=0;i<n;i++){Cr[i]=d[i*4]-Y[i];Cb[i]=d[i*4+2]-Y[i]}
+var cr=Math.max(2,Math.round(Math.max(w,h)/700));
+Cr=gblur(Cr,w,h,cr);Cb=gblur(Cb,w,h,cr);
+}
+var Yd=bilateral(Y,w,h,22),Mx=Math.max(w,h),rb=Math.max(1,Math.round(Mx/1800));
+var B=gblur(Yd,w,h,rb),S=Yd,amt=3.0;
+for(i=0;i<n;i++){var dd=Yd[i]-B[i],ad=dd<0?-dd:dd;if(ad<2.5)dd*=ad/2.5;var sv=Yd[i]+amt*dd;S[i]=sv<0?0:sv>255?255:sv}
+B=null;
+var hist=new Uint32Array(256);for(i=0;i<n;i+=3)hist[S[i]|0]++;
+var tot=0,lo=0,acc=0;for(i=0;i<256;i++)tot+=hist[i];
+for(i=0;i<256;i++){acc+=hist[i];if(acc>=tot*0.004){lo=i;break}}
+if(lo>110)lo=110;
+var hi=(f==='noshadow')?205:225,sc=255/(hi-lo);
+if(f==='bw'){
+var bs=sauvolaStats(S,w,h);
+for(var y3=0;y3<h;y3++)for(var x3=0;x3<w;x3++){var k3=y3*w+x3,ix=Math.min(bs.sw-1,(x3/bs.f)|0),iy=Math.min(bs.sh-1,(y3/bs.f)|0),mm=bs.m[iy*bs.sw+ix],sd=Math.sqrt(Math.max(0,bs.m2[iy*bs.sw+ix]-mm*mm)),T=mm*(1+0.25*(sd/128-1)),t0=Math.min(T,235)*0.95,dv=(S[k3]-t0)/9,ov=dv<=-1?0:dv>=1?255:127.5+127.5*dv*(1.5-0.5*dv*dv);
+var pp=k3*4;d[pp]=d[pp+1]=d[pp+2]=ov;d[pp+3]=255}
+}else{
+for(i=0;i<n;i++){var s2=(S[i]-lo)*sc;s2=s2<0?0:s2>255?255:s2;
+if(f==='gray'||f==='noshadow'&&false){}
+var yy=s2,p4=i*4;
+if(isCol){var R=yy+1.3*Cr[i],Bq=yy+1.3*Cb[i],G=(yy-0.299*R-0.114*Bq)/0.587;
+d[p4]=R<0?0:R>255?255:R;d[p4+1]=G<0?0:G>255?255:G;d[p4+2]=Bq<0?0:Bq>255?255:Bq}
+else{d[p4]=d[p4+1]=d[p4+2]=yy}
+d[p4+3]=255}
 }
 ox.putImageData(id,0,0);return out;
 }
