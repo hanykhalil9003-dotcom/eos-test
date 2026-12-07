@@ -229,7 +229,7 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
   <div class="ptabs">
     <button class="ptab on" id="tabPrev">معاينة</button>
     <button class="ptab" id="tabText">نص الملف</button>
-    <span class="pact"><a class="pbtn" id="openOrig" target="_blank" rel="noopener">فتح الأصل ↗</a><button class="pbtn" id="copyText">نسخ النص</button></span>
+    <span class="pact"><button class="pbtn" id="enhBtn" style="display:none">نسخة محسّنة ✨</button><a class="pbtn" id="openOrig" target="_blank" rel="noopener">فتح الأصل ↗</a><button class="pbtn" id="copyText">نسخ النص</button></span>
   </div>
   <div class="shrow">
     <button class="pbtn" id="shareBtn">مشاركة ⧉</button>
@@ -473,8 +473,8 @@ else if(act==="dup"){const c=JSON.parse(JSON.stringify({...r,fileBlobs:undefined
 c.id=uid();c.title=r.title+" (نسخة)";c.created=Date.now();c.files=r.files;await dbPut(c);records.push(c);render();}
 else if(act==="del"){if(confirm(`حذف «${r.title}» نهائيًا من هذا الجهاز؟`)){await dbDel(r.id);records=records.filter(x=>x.id!==r.id);render();}}});
 // ---------- preview ----------
-const PDFJS_MAIN="1-pdf.min.js",PDFJS_WORKER="2-pdf.worker.min.js",TEXTS_URL="texts.json";
-let curPrev=null,curFileUrl="",curFileName="",curPdf=null,curPage=1,pageCount=0,zoomK=1,TEXTS=null,TEXTS_TRIED=false;
+const PDFJS_MAIN="1-pdf.min.js",PDFJS_WORKER="2-pdf.worker.min.js",TEXTS_URL="texts.json",TEXTS2_URL="texts2.json";
+let curPrev=null,curFileUrl="",curFileName="",curPdf=null,curPage=1,pageCount=0,zoomK=1,TEXTS=null,TEXTS_TRIED=false,TEXTS2=null,TEXTS2_TRIED=false,enhMode=false,curOrigUrl="",curEnhUrl="";
 function loadPdfJs(){return new Promise((res,rej)=>{if(window.pdfjsLib)return res();const s=document.createElement("script");s.src=PDFJS_MAIN;s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER;res();};s.onerror=()=>rej(new Error("pdfjs load failed"));document.head.appendChild(s);});}
 function openPreview(r){
 curPrev=r;
@@ -493,6 +493,13 @@ function fmtDate(d){return d||""}
 async function showFile(r,i){
 const f=r.files[i];if(!f)return;
 curFileUrl=f.url?f.url:URL.createObjectURL(f.blob);curFileName=f.name||"file";
+enhMode=false;curOrigUrl=curFileUrl;curEnhUrl="";
+const eb=$("enhBtn");eb.style.display="none";eb.textContent="نسخة محسّنة ✨";
+$("openOrig").textContent="فتح الأصل ↗";
+if(f.url&&/^files\/.+\.pdf$/i.test(f.url)){
+curEnhUrl=f.url.replace(/^files\//,"files/enh/").replace(/\.pdf$/i,".enh.pdf");
+fetch(curEnhUrl,{method:"HEAD"}).then(rr=>{if(rr.ok&&curOrigUrl===curFileUrl)eb.style.display="";}).catch(()=>{});
+}
 $("openOrig").href=curFileUrl;
 $("tabPrev").classList.add("on");$("tabText").classList.remove("on");$("textBox").style.display="none";$("previewBox").style.display="";
 if(f.type==="application/pdf"||/\.pdf$/i.test(curFileName)){renderPdf(curFileUrl);}
@@ -530,6 +537,20 @@ async function loadTexts(){
 if(TEXTS||TEXTS_TRIED)return;
 TEXTS_TRIED=true;
 try{const r=await fetch(TEXTS_URL);TEXTS=await r.json();}catch(e){TEXTS=null;}}
+async function loadTexts2(){
+if(TEXTS2||TEXTS2_TRIED)return;
+TEXTS2_TRIED=true;
+try{const r=await fetch(TEXTS2_URL);TEXTS2=await r.json();}catch(e){TEXTS2=null;}}
+$2('enhBtn').onclick=()=>{
+if(!curEnhUrl)return;
+enhMode=!enhMode;
+curFileUrl=enhMode?curEnhUrl:curOrigUrl;
+$("enhBtn").textContent=enhMode?"النسخة الأصلية":"نسخة محسّنة ✨";
+$("openOrig").href=curFileUrl;
+$("openOrig").textContent=enhMode?"فتح المحسّن ↗":"فتح الأصل ↗";
+if($("tabText").classList.contains("on")){showTextView();}
+else if(/\.pdf$/i.test(curFileName)){renderPdf(curFileUrl);}
+};
 const FMAPR={};for(const kk in FMAP)FMAPR[FMAP[kk]]=kk;
 function recKey(r){
 const u=(r.files&&r.files[0]&&r.files[0].url)||"";
@@ -540,9 +561,10 @@ async function showTextView(){
 $("tabPrev").classList.remove("on");$("tabText").classList.add("on");
 $("previewBox").style.display="none";const tb=$("textBox");tb.style.display="";
 tb.innerHTML='<div id="pdfStat">جاري تحميل النص…</div>';
-await loadTexts();
+await loadTexts();if(enhMode)await loadTexts2();
 const k=curPrev?recKey(curPrev):"";
-const d=k&&TEXTS?TEXTS[k]:null;
+const SRC=(enhMode&&TEXTS2)?TEXTS2:TEXTS;
+const d=k&&SRC?SRC[k]:null;
 if(d&&d.p&&d.p.some(x=>x&&x.trim())){
 tb.innerHTML=d.p.map((pg,i)=>'<div class="tpg"><div class="tpgno">صفحة '+(i+1)+'</div>'+esc(pg||"")+'</div>').join("");
 }else{
@@ -550,9 +572,10 @@ tb.innerHTML='<div id="pdfStat">لا يوجد نص مستخرج لهذا الم�
 $("tabPrev").onclick=()=>{$("tabPrev").classList.add("on");$("tabText").classList.remove("on");$("textBox").style.display="none";$("previewBox").style.display="";};
 $("tabText").onclick=showTextView;
 $("copyText").onclick=async()=>{
-await loadTexts();
+await loadTexts();if(enhMode)await loadTexts2();
 const k=curPrev?recKey(curPrev):"";
-const d=k&&TEXTS?TEXTS[k]:null;
+const SRC2=(enhMode&&TEXTS2)?TEXTS2:TEXTS;
+const d=k&&SRC2?SRC2[k]:null;
 if(!d||!d.p){alert("لا يوجد نص مستخرج بعد");return;}
 const all=d.p.map((pg,i)=>"— صفحة "+(i+1)+" —\n"+pg).join("\n\n");
 try{await navigator.clipboard.writeText(all);$("copyText").textContent="تم النسخ ✓";setTimeout(()=>$("copyText").textContent="نسخ النص",1500);}
