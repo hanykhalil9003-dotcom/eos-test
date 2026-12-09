@@ -383,6 +383,7 @@ body{font-family:'Cairo',Tahoma,sans-serif;background:#f1f5f9;color:#1e293b;min-
   <div class="shrow">
     <button class="pbtn" id="shareBtn">مشاركة ⧉</button>
     <button class="pbtn" id="editCopyBtn">تعديل نسخة ✂</button>
+    <button class="pbtn" id="ibAddBtn">إضافة معلومة لبنك المعلومات ➕</button>
   </div>
   
   <div id="previewBox"></div>
@@ -1131,6 +1132,46 @@ renderChips();render();});
     ov.addEventListener('click',function(e){ if(e.target===ov) ov.classList.remove('show'); });
   });
 })();
+</script>
+
+<div class="overlay ov2" id="ibOv"><div class="modal" style="max-width:520px">
+  <h3>إضافة معلومة لبنك المعلومات</h3>
+  <div class="frm">
+    <div style="font-size:12.5px;color:#64748b">بنك المعلومات صفحة مستقلة على موقع الحاسبة، لذلك تُفتح في تبويب جديد مع النص الذي تكتبه هنا، وتحفظه هناك بزر «حفظ». المعلومات المضافة تبقى على هذا الجهاز ويمكن تصديرها من صفحة البنك.</div>
+    <label>نص المعلومة (حدّد جزءًا من نص الملف قبل فتح الزر ليُنسخ تلقائيًا)</label>
+    <textarea id="ibText" rows="6" style="width:100%;font-family:inherit;font-size:14px;padding:8px;border:1.5px solid #cbd5e1;border-radius:10px;resize:vertical"></textarea>
+    <label>القسم في بنك المعلومات</label>
+    <select id="ibCat"><option value="القواعد العامة">القواعد العامة</option><option value="رواتب وكوادر">رواتب وكوادر</option><option value="علاوات عائلية واجتماعية">علاوات عائلية واجتماعية</option><option value="حوافز وميزة نقدية">حوافز وميزة نقدية</option><option value="غلاء المعيشة">غلاء المعيشة</option><option value="الدعم المالي والمكافأة المالية">الدعم المالي والمكافأة المالية</option><option value="المكافأة الخاصة">المكافأة الخاصة</option><option value="سكن وتأثيث">سكن وتأثيث</option><option value="تأمينات ومعاشات">تأمينات ومعاشات</option><option value="نهاية الخدمة والاستحقاق">نهاية الخدمة والاستحقاق</option><option value="إجازات">إجازات</option><option value="عقود وتعيينات">عقود وتعيينات</option><option value="لوائح وأنظمة">لوائح وأنظمة</option><option value="ديون واسترجاعات">ديون واسترجاعات</option><option value="متفرقات">متفرقات</option><option value="تواريخ مهمة">تواريخ مهمة</option><option value="قيم بانتظار التأكيد">قيم بانتظار التأكيد</option></select>
+    <div id="ibStat" style="font-size:12.5px;color:#64748b"></div>
+  </div>
+  <div class="macts">
+    <button class="mbtn save" id="ibGo">فتح بنك المعلومات للحفظ ↗</button>
+    <button class="mbtn cancel" id="ibClose">إلغاء</button>
+  </div>
+</div></div>
+<script>
+// ---- info-bank handoff (append-only) ----
+$2('ibAddBtn').onclick=function(){
+  var t='';
+  try{var sel=window.getSelection();if(sel&&String(sel).trim())t=String(sel).trim();}catch(e){}
+  if(!t){var tb=$2('textBox');if(tb&&tb.innerText)t=tb.innerText.trim();}
+  if(t.length>8000)t=t.slice(0,8000);
+  $2('ibText').value=t;
+  $2('ibStat').textContent=t?('عدد الأحرف: '+t.length):'اكتب أو الصق نص المعلومة هنا.';
+  openOverlay2('ibOv');
+};
+$2('ibText').addEventListener('input',function(){$2('ibStat').textContent='عدد الأحرف: '+this.value.length;});
+$2('ibClose').onclick=function(){closeOverlay2('ibOv');};
+$2('ibGo').onclick=function(){
+  var t=$2('ibText').value.trim();
+  if(!t){$2('ibStat').textContent='اكتب نص المعلومة أولًا.';return;}
+  var c=$2('ibCat').value;
+  var u=new TextEncoder().encode(JSON.stringify({t:t,c:c}));
+  var bin='';for(var i=0;i<u.length;i++)bin+=String.fromCharCode(u[i]);
+  var b=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_');
+  window.open('https://hanykhalil9003-dotcom.github.io/eos-calculator/info.html#add='+b,'_blank','noopener');
+  $2('ibStat').textContent='فُتح بنك المعلومات في تبويب جديد — راجع النص واضغط «حفظ» هناك.';
+};
 </script>
 </body>
 </html>
