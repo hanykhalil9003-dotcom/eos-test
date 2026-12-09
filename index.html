@@ -43,17 +43,20 @@ button,input,select{font-family:inherit}
 #uipanel button{border:0;border-radius:6px;background:#1a5fb4;color:#fff;padding:5px 12px;cursor:pointer}
 @media (max-width:640px){.topbar{padding:38px 14px 34px;border-radius:0 0 26px 26px}.topbar h1{font-size:calc(24px*var(--ufs))}.topbar .sub{font-size:calc(13.5px*var(--ufs))}.cards{grid-template-columns:1fr;gap:12px}.tile{min-height:92px;padding:16px}.ci{width:54px;height:54px;border-radius:16px}}
 @media print{#uigear,#uipanel{display:none!important}}
+.tile.bank .ci{background:#00897b}
 </style>
 </head>
 <body>
 <div class="topbar">
-<span class="bdg">جامعة الكويت</span>
+<span class="bd
+g">جامعة الكويت</span>
 <h1>نظام شئون الهيئة الأكاديمية</h1>
 <div class="sub">الحاسبة والأرشيف وبنك المعلومات في مكان واحد</div>
 </div>
 <div class="wrap">
 <div class="cards">
 <a class="tile calc" href="calculator.html"><i class="ci"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 7h7"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01"/></svg></i><div class="ct"><b>حاسبة مكافأة نهاية الخدمة</b><span>هيئة التدريس، الهيئة الأكاديمية المساندة، المحاضرون — حساب المكافأة وكتاب المالية</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+<a class="tile bank" href="info.html"><i class="ci"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></i><div class="ct"><b>بنك المعلومات</b><span>سلالم الرواتب وقوانين العمل والتواريخ — بحث موحد في كل البيانات</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
 <a class="tile arch" href="archive.html"><i class="ci"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M4.5 8.5v9.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8.5"/><path d="M10 12.5h4"/></svg></i><div class="ct"><b>الأرشيف</b><span>287 مستند — عرض وطباعة وبحث وتصنيف حسب الجهة والتاريخ</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
 <a class="tile info" href="info.html"><i class="ci"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 21 21"/></svg></i><div class="ct"><b>ابحث عن معلومة</b><span>سلالم الرواتب وقوانين العمل — بدلات، حوافز، إجازات، تأمينات</span></div><svg class="ar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
 </div>
@@ -86,3 +89,4 @@ apply();
 </script>
 </body>
 </html>
+
