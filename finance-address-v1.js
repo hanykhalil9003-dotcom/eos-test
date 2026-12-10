@@ -44,3 +44,33 @@ const oldShow=fin.show;fin.show=function(){if(saved())applyDefault();const r=old
 const oldLoad=fin.load;fin.load=function(){if(saved())applyDefault();const r=oldLoad.apply(this,arguments);place();borders();return r};
 if(saved())applyDefault();render();
 })();
+
+/* Separate outer frame / inner grid borders for the finance table */
+(function(){
+function install(){
+ const outer=$('fftb');if(!outer||$('fftbi'))return;
+ const row=outer.closest('.row');if(!row)return;
+ row.querySelector('span').textContent='الحد الخارجي للجدول';
+ row.insertAdjacentHTML('afterend','<div class="row"><span>الحدود الداخلية</span><select id="fftbi" onchange="fmtSet()"><option value="">نفس الخارجي (افتراضي)</option><option value="none">بدون خطوط داخلية</option><option value="light">رفيع</option><option value="bold">عريض</option><option value="double">خط مزدوج</option><option value="thickdouble">عريض مزدوج</option></select></div>');
+ const _set=window.fmtSet;
+ window.fmtSet=function(){_set&&_set.apply(this,arguments);try{const d=JSON.parse(localStorage.getItem('eos_fmt')||'{}');const t=$('fftbi');if(t){d.tbi=t.value;localStorage.setItem('eos_fmt',JSON.stringify(d))}}catch(e){}};
+ const _init=window.fmtInit;
+ window.fmtInit=function(){_init&&_init.apply(this,arguments);try{const d=JSON.parse(localStorage.getItem('eos_fmt')||'{}');const t=$('fftbi');if(t&&d.tbi)t.value=d.tbi}catch(e){}};
+ const _apply=window.fmtApply;
+ window.fmtApply=function(){
+  _apply&&_apply.apply(this,arguments);
+  const d=(()=>{try{return JSON.parse(localStorage.getItem('eos_fmt')||'{}')}catch(e){return{}}})();
+  const ti=$('fftbi');const tv=(ti&&ti.value)||d.tbi||'';if(!tv)return;
+  const OB={'':'1.5px solid','bold':'2.5px solid','double':'3px double','thickdouble':'4.5px double'};
+  const IB={'none':'0','light':'1px solid','bold':'2.5px solid','double':'3px double','thickdouble':'4.5px double'};
+  const ob=OB[d.tb]||OB[''];const ib=IB[tv]||IB['none'];
+  let se=document.getElementById('fmtTbCss');if(!se){se=document.createElement('style');se.id='fmtTbCss';document.head.appendChild(se)}
+  let css='#fpaper table.c{border:'+ob+' #000 !important}';
+  css+=ib=='0'?'#fpaper table.c th,#fpaper table.c td{border:0 !important}':'#fpaper table.c th,#fpaper table.c td{border:'+ib+' #000 !important}#fpaper table.c tr.t td{border-top:'+ib+' #000 !important;border-bottom:'+ib+' #000 !important}';
+  css+='#fpaper table.c tr>:first-child{border-right:0 !important}#fpaper table.c tr>:last-child{border-left:0 !important}#fpaper table.c>*>tr:first-child>*{border-top:0 !important}#fpaper table.c>*>tr:last-child>*{border-bottom:0 !important}';
+  se.textContent=css;
+ };
+ try{const d=JSON.parse(localStorage.getItem('eos_fmt')||'{}');const t=$('fftbi');if(t&&d.tbi)t.value=d.tbi}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
+})();
