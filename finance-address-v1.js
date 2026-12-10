@@ -136,3 +136,22 @@ for(const row of fields)row.lastElementChild.addEventListener('input',e=>{
 });
 apply();window.FIN.r();
 })();
+
+/* Finance letter: independent paper margins, separate from existing body indents. */
+(()=>{
+'use strict';
+const a=document.getElementById('ffindl')?.closest('.row');if(!a||!window.FIN||document.getElementById('ffpaper_r'))return;
+const key='eos_fin_paper_margins_v1';let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+const valid=v=>/^([0-9]|[1-5][0-9]|60)$/.test(String(v??''));
+const controls=[['r','يمين','right'],['l','يسار','left']].map(([id,word,side])=>{
+ const label=document.createElement('label');label.className='row';label.style.margin='0';const text=document.createElement('span');text.textContent='هامش الورقة '+word+' (مم، فارغ = 14)';
+ const input=document.createElement('input');input.type='number';input.step='1';input.min='0';input.max='60';input.id='ffpaper_'+id;input.value=valid(saved[id])?saved[id]:'';
+ label.append(text,input);return {label,input,id,side};
+});
+const note=document.createElement('p');note.className='note';note.textContent='هوامش الورقة تُطبّق في المعاينة والطباعة. مسافة نص الكتاب (الخانتان أعلاه) مستقلة عنها.';
+a.after(...controls.map(c=>c.label),note);
+const css=document.createElement('style');css.id='finance-paper-margins-css';document.head.append(css);
+function apply(store){const out={};const rules=controls.map(({input,id,side})=>{const v=input.value;if(!valid(v))return '';out[id]=v;return 'padding-'+side+':'+v+'mm;'}).join('');css.textContent=rules?'#fpaper{'+rules+'}':'';if(store){try{localStorage.setItem(key,JSON.stringify(out))}catch{}window.FIN.r()}}
+for(const c of controls)c.input.addEventListener('input',()=>{if(c.input.validity.valid&&!c.input.validity.badInput)apply(true)});
+apply(false);if(css.textContent)window.FIN.r();
+})();
