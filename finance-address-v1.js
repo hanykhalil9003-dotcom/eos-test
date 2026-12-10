@@ -155,3 +155,10 @@ function apply(store){const out={};const rules=controls.map(({input,id,side})=>{
 for(const c of controls)c.input.addEventListener('input',()=>{if(c.input.validity.valid&&!c.input.validity.badInput)apply(true)});
 apply(false);if(css.textContent)window.FIN.r();
 })();
+
+/* Load the saved records view after the calculator's existing record actions. */
+(()=>{
+'use strict';
+const own=document.currentScript;if(!own||!document.getElementById('hlist'))return;
+const s=document.createElement('script');s.src=new URL('eos-records-groups-v1.js',own.src).href;document.head.append(s);
+})();
