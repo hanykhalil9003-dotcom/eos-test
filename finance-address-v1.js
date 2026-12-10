@@ -1,0 +1,45 @@
+/* Finance letter: address styles and optional browser-local defaults. */
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), panel=$('faddr_b'), fin=window.FIN, paper=$('fpaper');if(!panel||!fin||!paper)return;
+const key='eos_fin_address_default_v1';
+const st=document.createElement('style');st.textContent=`
+#faddr_b .faddr-new{background:#f2f7fd;border:1px solid #c3d8ef;border-radius:8px;padding:8px;margin:8px 0}
+#faddr_b .faddr-new label{margin:0;display:inline-flex;gap:6px;align-items:center}
+#faddr_b .faddr-new select{width:auto;max-width:100%}
+#fpaper .fto .fa-group{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:start;column-gap:.45em}
+#fpaper .fto .fa-prefix{grid-column:1;grid-row:1}#fpaper .fto .fa-name{grid-column:2;grid-row:1;min-width:0}
+#fpaper .fto .fa-title{grid-column:2;grid-row:2;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+#fpaper .fto .fa-title[data-align=page]{grid-column:1/-1}
+#fpaper .fto .fa-respect{float:left;margin-left:35mm;margin-inline-start:8px}
+#fpaper .fto .fa-group+.fa-group,#fpaper .fto .fa-via{margin-top:2mm}
+#fpaper .fto.fa-italic,#fpaper .fto.fa-italic *{font-style:italic!important}
+#fpaper .fto[data-fa-ready="1"],#fpaper .fto[data-fa-ready="1"] *{font-family:var(--fa-family,inherit)!important}
+`;document.head.append(st);
+const box=document.createElement('div');box.className='faddr-new';box.innerHTML='<div class="row"><label><input id="faAll" type="checkbox" style="width:auto"> إمالة كل المخاطب والموقّع</label></div><div class="row"><label>محاذاة مسمى المخاطب <select id="faTo"></select></label><label>محاذاة مسمى الموقّع <select id="faFrom"></select></label></div><div class="row"><button type="button" id="faSave">حفظ كافتراضي للكتب التالية</button><button type="button" id="faUse">استعادة آخر وضع افتراضي</button></div><div class="note" id="faStatus" role="status">التعديل للكتاب الحالي ما لم تحفظه كافتراضي على هذا المتصفح.</div>';panel.prepend(box);
+const choices=[['page','تحت إلى / من (بداية السطر)'],['right','تحت السيد / السيدة'],['center','توسيط'],['left','يسار']];for(const id of ['faTo','faFrom'])for(const [v,t] of choices)$(id).add(new Option(t,v));
+const styleIds=['faAll','faTo','faFrom'];
+const addrIds=['fdf','fdfg','fda','fdag','fdfj','fdfjb','fdfji','fdfjp','fdaj','fdajb','fdaji','fdajp','fviac','fvian','fviat','fviatb','fviati','fviatp',...styleIds];
+const initial=Object.fromEntries(addrIds.map(i=>[i,$(i)?.type==='checkbox'?$(i).checked:$(i)?.value]));
+function saved(){try{const data=JSON.parse(localStorage.getItem(key)||'null');return data&&typeof data==='object'&&!Array.isArray(data)?data:null}catch{return null}}
+function applyDefault(){const data=saved()||initial;for(const i of addrIds){const e=$(i);if(!e||data[i]==null)continue;if(e.type==='checkbox')e.checked=data[i]===true;else if(e.tagName!=='SELECT'||[...e.options].some(o=>o.value===data[i]))e.value=String(data[i]);}}
+function place(){const to=paper.querySelector('.fto');if(!to||to.dataset.faReady)return;const original=Array.from(to.children);if(original.length<4)return;const children=[];
+function group(prefix,honor,name,title,align,id,respect){const g=document.createElement('div');g.className='fa-group';const lead=document.createElement('span');lead.className='fa-prefix';lead.textContent=prefix+' :';const n=document.createElement('div');n.className='fa-name';n.textContent=honor+' / '+(name||'......');if(respect){const r=document.createElement('span');r.className='fa-respect';r.textContent=respect;n.append(r)}title.classList.add('fa-title');title.dataset.align=align;title.style.textAlign=align==='page'?'right':align;const mm=Math.min(80,Math.max(0,Number($(id+'p')?.value)||0));title.style.paddingRight=mm?mm+'mm':'';g.append(lead,n,title);return g}
+const fem=$( 'fdfg').value==='f',femFrom=$('fdag').value==='f';children.push(group('إلى',fem?'السيدة':'السيد',$('fdf').value.trim(),original[1],$('faTo').value,'fdfj',fem?'المحترمة':'المحترم'));
+if($('fviac').checked&&original.length===6){original[2].classList.add('fa-via');children.push(original[2],original[3])}
+children.push(group('من',femFrom?'السيدة':'السيد',$('fda').value.trim(),original.at(-1),$('faFrom').value,'fdaj',''));const font=$('ffont');const family=font?.value||'';to.style.setProperty('--fa-family',family?family+', Arial, sans-serif':'Arial, Tahoma, sans-serif');to.replaceChildren(...children);to.classList.toggle('fa-italic',$('faAll').checked);to.dataset.faReady='1';
+}
+function borders(){const old=$('fmtTbCss');if(!old)return;const kind=$('fftb')?.value;const rule=kind==='bold'?'border-width:2.5px':kind==='double'?'border-style:double;border-width:3px':kind==='thickdouble'?'border-style:double;border-width:4.5px':'';let el=$('faBorders');if(!el){el=document.createElement('style');el.id='faBorders';document.head.append(el)}const value=rule?'#fpaper table.c th{'+rule.split(';').join(' !important;')+' !important}':'';if(el.textContent!==value)el.textContent=value;}
+function render(){fin.r();place();borders()}
+new MutationObserver(()=>{place();borders()}).observe(paper,{childList:true});
+for(const id of styleIds)$(id).addEventListener('change',render);
+$('faSave').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(addrIds.map(i=>[i,$(i)?.type==='checkbox'?$(i).checked:$(i)?.value]))));$('faStatus').textContent='تم حفظ المخاطب والموقّع وتنسيقهما كافتراضي في هذا المتصفح.'}catch{$('faStatus').textContent='لم يتم الحفظ: هذا المتصفح لا يسمح بالتخزين.'}};
+$('faUse').onclick=()=>{applyDefault();render();$('faStatus').textContent=saved()?'تمت استعادة الوضع الافتراضي المحفوظ.':'تمت استعادة الوضع الأصلي.'};
+// Keep imported older defaults, but don't turn edits to the current letter into new defaults.
+fin.sd=function(){};
+// A new visit to the finance menu starts from that default. The app can then
+// restore a saved letter or active draft, preserving its per-letter controls.
+const oldShow=fin.show;fin.show=function(){if(saved())applyDefault();const r=oldShow.apply(this,arguments);place();borders();return r};
+const oldLoad=fin.load;fin.load=function(){if(saved())applyDefault();const r=oldLoad.apply(this,arguments);place();borders();return r};
+if(saved())applyDefault();render();
+})();
