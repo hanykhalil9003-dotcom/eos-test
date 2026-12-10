@@ -107,3 +107,32 @@ const note=panel.querySelector(':scope > b');if(note)note.textContent='إعدا�
 if(scope==='calculator'){const title=panel.querySelector('.fsr b');if(title)title.textContent='حجم خط الواجهة والأزرار';}
 apply();sync();
 })();
+
+/* Finance letter: optional row heights, stored in this browser only. */
+(()=>{
+'use strict';
+const anchor=document.getElementById('ffcw_t')?.closest('.row');
+if(!anchor||!window.FIN||document.getElementById('ffrh_h'))return;
+const key='eos_fin_row_heights_v1';
+const defs=[['h','ارتفاع صف العناوين','#fpaper table.c th'],['b','ارتفاع صفوف البنود','#fpaper table.c tr:not(.t) > td'],['t','ارتفاع صف المجموع','#fpaper table.c tr.t > td']];
+let saved={};try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+const clean=x=>/^(?:[1-9]|[12][0-9]|30)$/.test(String(x??''))?String(x):'';
+const css=document.createElement('style');css.id='finance-row-height-css';document.head.append(css);
+const fields=defs.map(([id,title])=>{
+ const row=document.createElement('label');row.className='row';row.style.margin='0';
+ const label=document.createElement('span');label.textContent=title+' (مم، فارغ = تلقائي)';
+ const input=document.createElement('input');input.id='ffrh_'+id;input.type='number';input.step='1';input.min='1';input.max='30';input.value=clean(saved[id]);
+ row.append(label,input);return row;
+});
+anchor.after(...fields);
+function apply(){
+ const values=Object.fromEntries(defs.map(([id],i)=>[id,clean(fields[i].lastElementChild.value)]));
+ css.textContent=defs.filter(([id])=>values[id]).map(([id,,selector])=>selector+'{height:'+values[id]+'mm}').join('\n');
+ return values;
+}
+for(const row of fields)row.lastElementChild.addEventListener('input',e=>{
+ if(e.target.validity.badInput||!e.target.validity.valid)return;
+ const values=apply();try{localStorage.setItem(key,JSON.stringify(values))}catch{}window.FIN.r();
+});
+apply();window.FIN.r();
+})();
