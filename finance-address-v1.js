@@ -74,3 +74,36 @@ function install(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install);else install();
 })();
+
+/* Shared optional appearance controls for the homepage and calculator. */
+(()=>{
+'use strict';
+const gear=document.getElementById('uigear'), panel=document.getElementById('uipanel');
+if(!gear||!panel||document.getElementById('eos-look-controls'))return;
+const key='eos_ui_colors', accentKey='eos_ui_accent_v1', scope=document.getElementById('uigear-wrap')?'calculator':'home';
+const read=k=>{try{return localStorage.getItem(k)||''}catch{return ''}};
+const save=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}};
+const hex=v=>typeof v==='string'&&/^#[\da-f]{6}$/i.test(v);
+let accent=read(accentKey);
+const cont=document.createElement('div');cont.id='eos-look-controls';
+const label=document.createElement('label');label.textContent='لون واجهة الموقع';
+const select=document.createElement('select');select.id='eos-look-accent';label.append(select);cont.append(label);
+for(const [value,name] of [['','أزرق أصلي (افتراضي)'],['#8e315b','وردي داكن'],['#60448b','بنفسجي'],['#145e5b','أخضر بترولي'],['#2c4058','كحلي']])select.add(new Option(name,value));select.value=accent;
+const bgLabel=document.createElement('label');bgLabel.textContent='خلفيات هادئة';
+const bg=document.createElement('select');bg.id='eos-look-bg';bgLabel.append(bg);cont.append(bgLabel);
+for(const [value,name] of [['','اختر خلفية'],['#fff0f5','وردي فاتح'],['#f3edfb','لافندر'],['#e8f6ee','أخضر نعناعي'],['#fff4e7','خوخي فاتح'],['#eaf4ff','أزرق سماوي']])bg.add(new Option(name,value));
+const heading=panel.querySelector('#uisecs');heading.before(cont);
+const style=document.createElement('style');style.id='eos-look-style';document.head.append(style);
+const base=`@media screen{#eos-look-controls{display:grid;align-items:start;gap:6px;margin:10px 0}#eos-look-controls label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;font-weight:700}#eos-look-controls select{width:auto;max-width:100%;font:inherit;padding:5px 8px}#uipanel{box-sizing:border-box;max-height:min(70vh,calc(100dvh - 75px));overflow:auto}#sidenav{font-size:calc(14px*var(--ufs,1))}#sidenav>b{font-size:calc(15px*var(--ufs,1))}}
+@media print{#uigear,#uipanel{display:none!important}}`;
+function apply(){let st={};try{st=JSON.parse(read(key))||{}}catch{}bg.value=[...bg.options].some(o=>o.value===st.pg)?st.pg:'';select.value=accent;const e=document.getElementById('uiset');if(e?.sheet)e.media='screen';const row=[...heading.children].find(el=>el.querySelector('h4')?.textContent==='لون خلفية الصفحة');const preview=row?.querySelector('.pv');if(preview&&hex(st.pg)){const v=st.pg.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);preview.style.color=.2126*v[0]+.7152*v[1]+.0722*v[2]>.179?'#111':'#fff';}else if(preview)preview.style.color='';style.textContent=base+(hex(accent)?`@media screen{html body :is(.topbar,#top,.hhero){background:${accent}!important;box-shadow:none!important}html body #uigear{background:${accent}!important;color:white!important}#uipanel{border-color:${accent}}#uipanel h4,#sidenav>b,#sidenav summary::before{color:${accent}}}`:'');}
+select.onchange=()=>{accent=select.value;save(accentKey,accent);apply()};
+bg.onchange=()=>{if(!hex(bg.value))return;const row=[...heading.children].find(e=>e.querySelector('h4')?.textContent==='لون خلفية الصفحة');const input=row?.querySelector('input[type=color]');if(!input)return;input.value=bg.value;input.dispatchEvent(new Event('input',{bubbles:true}));apply()};
+heading.addEventListener('click',()=>queueMicrotask(apply));heading.addEventListener('input',()=>queueMicrotask(apply));
+document.getElementById('uireset')?.addEventListener('click',()=>{accent='';save(accentKey,'');apply()});
+const sync=()=>gear.setAttribute('aria-expanded',String(getComputedStyle(panel).display!=='none'));
+gear.setAttribute('aria-controls','uipanel');gear.addEventListener('click',()=>queueMicrotask(sync));
+const note=panel.querySelector(':scope > b');if(note)note.textContent='إعدادات المظهر';
+if(scope==='calculator'){const title=panel.querySelector('.fsr b');if(title)title.textContent='حجم خط الواجهة والأزرار';}
+apply();sync();
+})();
