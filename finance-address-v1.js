@@ -162,3 +162,23 @@ apply(false);if(css.textContent)window.FIN.r();
 const own=document.currentScript;if(!own||!document.getElementById('hlist'))return;
 const s=document.createElement('script');s.src=new URL('eos-records-groups-v1.js',own.src).href;document.head.append(s);
 })();
+
+/* Preserve the lines in the original bold layout when the frame changes. */
+(()=>{
+'use strict';
+const inner=document.getElementById('fftbi');if(!inner||!window.fmtApply)return;
+const original=window.fmtApply, set=window.fmtSet;
+window.fmtSet=function(){
+ // The older formatter reads storage during the render before its own write.
+ // Reapply once both selectors have been written, so selecting the default is immediate.
+ const r=set.apply(this,arguments);window.fmtApply();return r;
+};
+window.fmtApply=function(){
+ const r=original.apply(this,arguments);if(inner.value!=='bold')return r;
+ const css=document.getElementById('fmtTbCss');if(!css)return r;
+ const t='#fpaper table.c', thick='2.5px solid #000';
+ css.textContent+=`${t} tr:not(.t) > td{border-block:0!important}${t} tr.t > td{border-top:${thick}!important}${t} tr.t:last-child > td{border-bottom:0!important}`;
+ return r;
+};
+if(inner.value==='bold')window.FIN.r();
+})();
