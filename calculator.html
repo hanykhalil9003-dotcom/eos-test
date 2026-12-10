@@ -1268,4 +1268,69 @@ window.recWA=async function(){if(MOB())return recwa.apply(this,arguments);
  var nm='EOS-letter-'+((D.getElementById('empno')||{}).value||'eos').trim()+'.png';if(r.blob)dl(r.blob,nm);
  var t=toast((r.ok?'<b>'+MSG+'</b>':'<b>تعذر نسخ الصورة تلقائياً. تم تنزيل الصورة باسم '+nm+' - أرفقها في واتساب.</b>')+(w?'':'<br>المتصفح منع فتح النافذة: اضغط «فتح واتساب ويب».'),r.ok);
  t.querySelector('#waopen').onclick=function(){window.open(url,'_blank')};window.WA_IMG={ok:r.ok,size:r.blob?r.blob.size:0}};
-})();</script></body></html>
+})();</script>
+<style id="fhf_style">
+.abar{top:0!important;bottom:auto!important;box-shadow:0 4px 8px rgba(0,0,0,.12)!important}
+#ffmt_b .fhfh{font-weight:800;font-size:13px;color:#0d3b8e;margin-top:6px}
+</style>
+
+<script id="fhf_patch">
+(function(){
+"use strict";
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fhfGet(){try{return JSON.parse(localStorage.getItem('eos_fhf')||'{}')}catch(e){return{}}}
+function fhfSet(){try{localStorage.setItem('eos_fhf',JSON.stringify({d:($('ffh_d')||{}).value||'',r:($('ffh_r')||{}).value||'',sig:($('ffh_sig')||{}).value||''}))}catch(e){}if(window.FIN&&FIN.r)FIN.r();else if(typeof render==='function')render()}
+window.fhfSet=fhfSet;
+/* --- header/footer overrides, run after every letter render --- */
+function fhfApply(){
+  var b=$('fbody');if(!b)return;
+  var d=fhfGet();
+  var fh=b.querySelector('.fh');
+  if(fh){
+    if(d.d&&fh.children[0])fh.children[0].innerHTML='التاريخ : <b>'+esc(d.d)+'</b>';
+    if(d.r&&fh.children[1])fh.children[1].innerHTML='المرجع : <b>'+esc(d.r)+'</b>';
+  }
+  var old=$('ffh_sigline');if(old)old.remove();
+  if(d.sig){
+    var dv=document.createElement('div');
+    dv.id='ffh_sigline';dv.className='fb';
+    dv.style.cssText='text-align:center;margin-top:8mm;font-weight:bold';
+    dv.textContent=d.sig;
+    b.appendChild(dv);
+  }
+}
+if(window.fmtApply){var _fa=window.fmtApply;window.fmtApply=function(){_fa.apply(this,arguments);fhfApply()}}
+/* --- panel fields --- */
+function fhfUI(){
+  var p=$('ffmt_b');if(!p||$('ffh_d'))return;
+  var mk=function(label,id,ph){
+    var r=document.createElement('div');r.className='row';
+    r.innerHTML='<span>'+label+'</span>';
+    var i=document.createElement('input');i.id=id;i.type='text';i.placeholder=ph||'';i.setAttribute('oninput','fhfSet()');
+    r.appendChild(i);return r;
+  };
+  var h1=document.createElement('div');h1.className='fhfh';h1.textContent='الهيدر (أعلى الكتاب)';p.appendChild(h1);
+  p.appendChild(mk('التاريخ (فارغ = بدون)','ffh_d','مثال: 17/12/2026'));
+  p.appendChild(mk('المرجع (فارغ = بدون)','ffh_r','مثال: 1843'));
+  var h2=document.createElement('div');h2.className='fhfh';h2.textContent='الفوتر (أسفل الكتاب)';p.appendChild(h2);
+  p.appendChild(mk('سطر التوقيع (فارغ = بدون)','ffh_sig','مثال: خالد فهد العلي'));
+  var d=fhfGet();
+  if(d.d)$('ffh_d').value=d.d;if(d.r)$('ffh_r').value=d.r;if(d.sig)$('ffh_sig').value=d.sig;
+}
+if(window.fmtInit){var _fi=window.fmtInit;window.fmtInit=function(){_fi.apply(this,arguments);fhfUI()}}
+document.addEventListener('DOMContentLoaded',function(){setTimeout(fhfUI,300)});
+/* --- action bar to top, all templates --- */
+var fhfT=null;
+function barTop(){
+  document.querySelectorAll('.abar').forEach(function(ab){
+    var p=ab.parentElement;
+    if(p&&p.firstElementChild&&p.firstElementChild!==ab&&p.id!==''){p.insertBefore(ab,p.firstElementChild)}
+  });
+}
+var fhfObs=new MutationObserver(function(){if(fhfT)return;fhfT=setTimeout(function(){fhfT=null;barTop()},80)});
+fhfObs.observe(document.documentElement,{childList:true,subtree:true});
+barTop();
+})();
+</script>
+</body></html>
