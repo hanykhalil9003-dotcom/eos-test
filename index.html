@@ -87,6 +87,40 @@ $('uireset').onclick=function(){st={};apply();box.querySelectorAll('.pv').forEac
 apply();
 })();
 </script>
+<style>
+#sidenav{display:none}
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine){
+#sidenav{display:block;position:fixed;top:24px;right:16px;width:232px;max-height:calc(100vh - 48px);overflow:auto;background:#fff;border:1px solid #dde4f0;border-radius:14px;box-shadow:0 4px 16px rgba(10,47,120,.10);padding:12px;z-index:40;font-size:14px}
+#sidenav>b{display:block;color:#0a2f78;font-size:15px;margin-bottom:8px}
+#sidenav details{border-top:1px solid #eef1f7;padding:4px 0}
+#sidenav summary{cursor:pointer;font-weight:700;color:#1c2340;padding:6px 4px;list-style:none}
+#sidenav summary::-webkit-details-marker{display:none}
+#sidenav summary::before{content:'\25C0';font-size:10px;color:#1b55c9;margin-left:6px}
+#sidenav details[open] summary::before{content:'\25BC'}
+#sidenav details a{display:block;padding:5px 18px 5px 4px;color:#33406b;text-decoration:none;border-radius:8px}
+#sidenav details a:hover{background:#eef3ff;color:#0a2f78}
+body:has(#sidenav) .topbar + .wrap{width:calc(100% - 304px);margin-right:280px;margin-left:24px;max-width:none}
+}
+</style>
+<nav id="sidenav" aria-label="أقسام الموقع">
+<b>أقسام الموقع</b>
+<details open><summary>حاسبة مكافأة نهاية الخدمة</summary>
+<a href="calculator.html#/eos">حساب المكافأة</a>
+<a href="calculator.html#/fin">كتاب المالية</a>
+<a href="calculator.html#/recs">السجلات المحفوظة</a>
+</details>
+<details><summary>بنك المعلومات</summary>
+<a href="info.html">مدخل بنك المعلومات</a>
+<a href="6-info_law2.html">قوانين العمل وتواريخ مهمة</a>
+<a href="5-info_arc2.html">ملخصات الأرشيف</a>
+</details>
+<details><summary>النماذج</summary>
+<a href="forms.html">صفحة النماذج</a>
+</details>
+<details><summary>الأرشيف</summary>
+<a href="archive.html">عرض وطباعة المستندات</a>
+</details>
+
+</nav>
 </body>
 </html>
-
