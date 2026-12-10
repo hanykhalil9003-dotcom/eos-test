@@ -3,7 +3,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Cairo','Tajawal',Arial,Tahoma,sans-serif;direction:rtl;background:#eef1f7;color:#1c2340;padding:0 0 80px;line-height:1.75}
 .wrap{max-width:920px;margin:auto;padding:0 12px}
-.topbar{background:linear-gradient(135deg,#0d3b8e,#1e5fd6);color:#fff;padding:22px 16px 18px;text-align:center;border-radius:0 0 18px 18px;box-shadow:0 4px 18px rgba(13,59,142,.25)}
+.topbar{position:sticky;top:0;z-index:60;background:linear-gradient(135deg,#0d3b8e,#1e5fd6);color:#fff;padding:22px 16px 18px;text-align:center;border-radius:0 0 18px 18px;box-shadow:0 4px 18px rgba(13,59,142,.25)}
 .topbar h1{font-size:21px;font-weight:800;margin-bottom:2px}
 .topbar .sub{font-size:12.5px;opacity:.9}
 .topnav{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -133,16 +133,25 @@ tr.uq td:first-child{position:relative}
 
 
 /* ==== view modes (fviewchips) ==== */
-body[data-view="compact"] .tscroll table th:nth-child(n+3),
-body[data-view="compact"] .tscroll table td:nth-child(n+3){display:none}
-body[data-view="compact"] .tscroll table{min-width:0}
+body[data-view="compact"] .tscroll table{display:block;min-width:0}
+body[data-view="compact"] .tscroll table tbody{display:block}
+body[data-view="compact"] .tscroll table tr:first-child{display:none}
+body[data-view="compact"] .tscroll table tr[data-nat]:not(.fhide){display:flex;flex-wrap:wrap;border:1px solid #d4ddef;border-bottom:2px solid #b9c8e6;margin-bottom:5px;background:#fff;border-radius:6px;overflow:hidden}
+body[data-view="compact"] .tscroll table td:not(.fhide){display:block;border:none;padding:4px 10px;text-align:right;box-sizing:border-box}
+body[data-view="compact"] .tscroll table td:nth-child(1):not(.fhide){width:100%;font-weight:800}
+body[data-view="compact"] .tscroll table td:nth-child(2):not(.fhide){width:100%;font-size:12.5px;color:#33415c}
+body[data-view="compact"] .tscroll table td:nth-child(3):not(.fhide){display:none}
+body[data-view="compact"] .tscroll table td:nth-child(4):not(.fhide),body[data-view="compact"] .tscroll table td:nth-child(5):not(.fhide){display:inline-block;width:auto;font-size:11.5px;color:#40506b;background:#f1f5fd;border-radius:8px;margin:2px 0 4px 6px;padding:3px 9px}
+body[data-view="compact"] .tscroll table td:nth-child(n+6):not(.fhide){display:none}
+body[data-view="compact"] .tscroll table td:nth-child(4)::before{content:"التاريخ: ";font-weight:800}
+body[data-view="compact"] .tscroll table td:nth-child(5)::before{content:"الجهة: ";font-weight:800}
 body[data-view="split"] .tscroll table tr:first-child{display:none}
 body[data-view="split"] .tscroll table{display:block;min-width:0}
 body[data-view="split"] .tscroll table tbody{display:block}
 body[data-view="split"] .tscroll table tr[data-nat]:not(.fhide){display:flex;flex-wrap:wrap;border:1px solid #d4ddef;border-bottom:2px solid #b9c8e6;margin-bottom:6px;background:#fff;border-radius:6px;overflow:hidden}
 body[data-view="split"] .tscroll table td:not(.fhide){display:block;border:none;padding:5px 10px;text-align:right;box-sizing:border-box}
-body[data-view="split"] .tscroll table td:nth-child(1):not(.fhide){width:32%}
-body[data-view="split"] .tscroll table td:nth-child(2):not(.fhide){width:68%}
+body[data-view="split"] .tscroll table td:nth-child(1):not(.fhide){width:100%;font-weight:800}
+body[data-view="split"] .tscroll table td:nth-child(2):not(.fhide){width:100%}
 body[data-view="split"] .tscroll table td:nth-child(3):not(.fhide){width:100%;background:#fff8e1 !important;border-right:5px solid #e8a13a;font-weight:800;color:#5b4308}
 body[data-view="split"] .tscroll table td:nth-child(n+4):not(.fhide){display:inline-block;width:auto;font-size:11.5px;color:#40506b;background:#f1f5fd !important;border-radius:8px;margin:2px 0 4px 6px;padding:3px 9px}
 body[data-view="split"] .tscroll table td:nth-child(4)::before{content:"التاريخ: ";font-weight:800}
@@ -738,7 +747,8 @@ if(ftgl){
   if(window.matchMedia&&matchMedia('(max-width:700px)').matches)setFT(true);else setFT(false);
   ftgl.onclick=()=>setFT(!document.body.classList.contains('fclosed'));
 }
-renderL();decorateDates();reindex();apply();
+renderL();decorateDates();;window.__rstF=function(){try{topicV="all";natV="all";yrV="all";jcatV="all";if(q)q.value="";if(ho){ho.checked=false;document.body.classList.remove("hideold")}[tchips,nchips,$("fjcatchips")].forEach(g=>{if(!g)return;g.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.v==="all"))});const ys=$("yrSel");if(ys)ys.value="all";apply()}catch(e){}};window.__rstF();window.addEventListener("pageshow",function(e){if(e.persisted)window.__rstF()});
+reindex();apply();
 })();
 
 // voice search (addition only)
