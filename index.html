@@ -156,5 +156,63 @@ if(scope==='calculator'){const title=panel.querySelector('.fsr b');if(title)titl
 apply();sync();
 })();
 </script>
+<style>
+@media screen {
+:root{--studio:#153d7c;--edge:#dce5f3;--ink:#11284d}
+body{background:#eff4fa}
+.topbar{isolation:isolate;background:var(--studio)!important;padding:43px 20px 46px;border-radius:0 0 32px 32px;box-shadow:0 8px 28px #172e5926}
+.topbar::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 78% 115%,#ffffff32,transparent 60%),repeating-linear-gradient(124deg,transparent 0 36px,#ffffff0c 37px 38px)}
+.topbar::after{width:370px;height:370px;border-width:1px;box-shadow:0 0 0 26px #ffffff12,0 0 0 55px #ffffff08;inset:-225px auto auto -70px}
+.topbar .bdg{background:#ffffff18;letter-spacing:.02em;padding:4px 14px}
+.topbar h1{line-height:1.24;font-size:calc(clamp(24px,4vw,44px)*var(--ufs,1));text-wrap:balance}
+.topbar .sub{font-size:calc(clamp(12px,1.5vw,17px)*var(--ufs,1));margin-top:10px;text-wrap:balance}
+body:has(#sidenav) .topbar+.wrap{padding-block-start:26px}
+body:has(.topbar+.wrap>.cards) .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.cards .tile{--tile:#0b5e57;--tint:#eaf7f3;grid-column:span 2;isolation:isolate;min-height:164px;background:#fff;color:var(--ink);border:1px solid var(--edge);border-radius:20px;box-shadow:0 5px 16px #18335b0c;padding:22px;gap:16px;align-items:flex-start}
+.cards .tile:nth-child(-n+2){grid-column:span 3;min-height:176px}
+.cards .tile.calc{--tile:#2855a2;--tint:#eaf1ff;background:linear-gradient(140deg,#f1f5ff,#fff 72%)}
+.cards .tile.forms{--tile:#68438f;--tint:#f4ecff}
+.cards .tile.arch{--tile:#925018;--tint:#fff1df}
+.cards .tile.scan,.cards .tile.info{--tile:#8f355d;--tint:#faedf4}
+.cards .tile::before{inset:16px 0 16px auto;height:auto;width:3px;border-radius:4px;opacity:1;background:var(--tile)}
+.cards .tile::after{content:'';z-index:-1;position:absolute;inline-size:110px;block-size:110px;inset:auto auto -58px -48px;border:1px solid var(--tile);opacity:.13;border-radius:32%;transform:rotate(37deg);box-shadow:0 0 0 10px var(--tint),0 0 0 11px var(--tile)}
+.cards .tile .ci{position:relative;display:grid;place-items:center;background:var(--tint);border:1px solid color-mix(in srgb,var(--tile) 18%,white);width:61px;height:61px;flex:0 0 61px;border-radius:16px;box-shadow:none;color:var(--tile)}
+.cards .tile .ci svg{width:39px;height:39px;stroke:currentColor;fill:none;stroke-width:1.55}
+.cards .tile .ci svg .inlay{fill:currentColor;stroke:none;opacity:.14}
+.cards .tile .ct{min-width:0;overflow-wrap:anywhere;padding-top:3px}
+.cards .tile .ct b{color:var(--ink);line-height:1.37;margin-bottom:7px}
+.cards .tile .ct span{color:#4d6182;line-height:1.6}
+.cards .tile .ar{align-self:flex-end;padding:4px;background:var(--tint);color:var(--tile);stroke:currentColor;border-radius:50%;box-sizing:content-box;width:16px;height:16px;flex:0 0 16px}
+.cards .tile:hover{border-color:color-mix(in srgb,var(--tile) 44%,white);box-shadow:0 10px 24px #18335b22;transform:translateY(-3px)}
+.cards .tile:focus-visible,#sidenav :is(a,summary):focus-visible{outline:3px solid #597ed0;outline-offset:3px}
+#sidenav{box-sizing:border-box;background:var(--studio);border-color:#ffffff25;box-shadow:0 9px 24px #13264f38;color:#fff;padding:14px;border-radius:20px}
+#sidenav>b{color:#fff!important;margin-bottom:11px;padding:4px 6px 9px;border-bottom:1px solid #ffffff50}
+#sidenav details{border:0;border-radius:9px;margin:3px 0;padding:3px 2px}
+#sidenav details[open]{background:#ffffff16}
+#sidenav summary{color:#fff;padding:6px;border-radius:8px;line-height:1.42}
+#sidenav summary::before{color:#fff!important}
+#sidenav details a{color:#fff;text-decoration:none;line-height:1.42}
+#sidenav details a:hover,#sidenav summary:hover{background:#ffffff25;color:#fff}
+#uigear{box-shadow:0 3px 14px #18335b40;border:1px solid #ffffff7a}
+@media(max-width:1180px){.cards .tile{grid-column:span 3}}
+@media(max-width:680px){.topbar{padding:24px 12px 28px;border-radius:0 0 24px 24px}.topbar .sub{margin-top:5px}.topbar .bdg{margin-bottom:7px}.cards .tile,.cards .tile:nth-child(-n+2){grid-column:1/-1;min-height:102px;align-items:center;gap:12px;padding:14px 12px}.cards .tile .ci{width:49px;height:49px;flex-basis:49px;border-radius:12px}.cards .tile .ci svg{width:33px;height:33px}.cards .tile .ar{align-self:center}.cards .tile .ct{padding-top:0}}
+@media(prefers-reduced-motion:reduce){.cards .tile,.cards .tile .ar{transition:none}.cards .tile:hover{transform:none}}
+}
+</style>
+<script>
+(()=>{
+const icons={
+calc:'<path class="inlay" d="M7 3h17v24H7z"/><rect x="6" y="3" width="18" height="24" rx="3"/><rect x="9.5" y="7" width="11" height="5" rx="1"/><path d="M10 16h1m4 0h1m4 0h1m-11 4h1m4 0h1m4 0h1m-11 4h1m4 0h1m4 0h1"/>',
+bank:'<path class="inlay" d="M3 6h17l2 4v15H3z"/><path d="M16 8c-4-3-8-3-12-2v17c4-1 8-1 12 2 4-3 8-3 12-2V6c-4-1-8-1-12 2zm0 0v17M7 11l6 1m-6 4 6 1m6-5 6-1m-6 6 6-1"/>',
+forms:'<path class="inlay" d="M7 5h11l6 6v13H7z"/><path d="M7 24V5h11l6 6v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zm11-19v6h6M4 21V4a2 2 0 0 1 2-2h11m-6 13h9m-9 5h5"/>',
+arch:'<path class="inlay" d="M4 10h24v11a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M5 12h22v10a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zm-2-2V7a2 2 0 0 1 2-2h22a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm10 6h6"/>',
+scan:'<path class="inlay" d="M9 8h14v16H9z"/><path d="M3 10V5a2 2 0 0 1 2-2h5m12 0h5a2 2 0 0 1 2 2v5m0 12v5a2 2 0 0 1-2 2h-5m-12 0H5a2 2 0 0 1-2-2v-5m6-3v5h14v-5M9 13V8h14v5M2 16h28"/>',
+info:'<circle class="inlay" cx="13" cy="13" r="8"/><circle cx="13" cy="13" r="8"/><path d="m19 19 8 8m-14-17v6m-3-3h6"/>'};
+for(const [name,svg] of Object.entries(icons)){const el=document.querySelector('.tile.'+name+' .ci');if(el){el.setAttribute('aria-hidden','true');el.innerHTML='<svg viewBox="0 0 32 32" focusable="false">'+svg+'</svg>';}}
+const accent=document.getElementById('eos-look-accent');
+const apply=()=>{const v=accent?.value;if(/^#[0-9a-f]{6}$/i.test(v||''))document.documentElement.style.setProperty('--studio',v);else document.documentElement.style.removeProperty('--studio');};
+accent?.addEventListener('change',apply);document.getElementById('uireset')?.addEventListener('click',apply);apply();
+})();
+</script>
 </body>
 </html>
