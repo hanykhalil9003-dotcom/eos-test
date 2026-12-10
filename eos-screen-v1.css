@@ -1,0 +1,13 @@
+@media screen {
+:root { --site-gutter:clamp(10px,2vw,32px); }
+body:has(.topbar+.wrap>.cards) .topbar, body:has(.topbar+.wrap>.stats) .topbar {position:sticky;top:0;z-index:20}
+body:has(.topbar+.wrap>.cards) .wrap, body:has(.topbar+.wrap>.stats) .wrap {width:100%;max-width:none;box-sizing:border-box;padding-inline:var(--site-gutter)}
+body:has(.topbar+.wrap>.cards) .cards {grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr))}
+body:has(>header + main) > main {width:100%;max-width:none;box-sizing:border-box;padding-inline:var(--site-gutter)}
+html body #home:has(>.cards) {width:100%;max-width:none;box-sizing:border-box;padding-inline:var(--site-gutter)}
+@media (max-width:650px){
+body:has(.topbar+.wrap>.cards) .topbar,body:has(.topbar+.wrap>.stats) .topbar{padding-block:9px}
+body:has(.topbar+.wrap>.cards) .topbar h1,body:has(.topbar+.wrap>.stats) .topbar h1{font-size:17px}
+body:has(.topbar+.wrap>.cards) .topbar .sub,body:has(.topbar+.wrap>.stats) .topbar .sub{font-size:12px}
+}
+}
