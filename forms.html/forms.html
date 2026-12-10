@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نماذج — نظام شئون الهيئة الأكاديمية</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:#eef1f7;color:#1f2d3d}
+.topbar{background:linear-gradient(135deg,#0d3b8e,#1550c9);color:#fff;text-align:center;padding:26px 12px 20px;border-radius:0 0 18px 18px}
+h1{margin:0;font-size:22px}
+.sub{margin-top:6px;font-size:14px;opacity:.92}
+.topnav{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.navbtn{background:#fff;color:#0d3b8e;padding:7px 16px;border-radius:9px;font-weight:800;text-decoration:none;font-size:14px}
+.navbtn.on{background:#ffe58a;color:#5d4100}
+.wrap{max-width:900px;margin:30px auto;padding:0 14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.cards{grid-template-columns:1fr}}
+.card{display:block;background:#fff;border:1px solid #dbe4f5;border-radius:16px;padding:24px 18px;text-align:center;text-decoration:none;color:inherit;box-shadow:0 3px 12px rgba(15,40,90,.07);cursor:pointer}
+.card:hover{border-color:#0d3b8e;box-shadow:0 6px 18px rgba(13,59,142,.15)}
+.ico{font-size:44px}
+.ct{font-size:18px;font-weight:800;color:#0d3b8e;margin:10px 0 6px}
+.cd{font-size:13.5px;color:#51617e;line-height:1.8}
+.foot{text-align:center;color:#8a97ad;font-size:12px;margin:28px 0}
+.abar{position:sticky;top:0;z-index:20;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#eef1f9;padding:10px 8px;border-bottom:1px solid #dde4f2;box-shadow:0 4px 8px rgba(0,0,0,.08)}
+.abar button{border:0;border-radius:999px;padding:9px 20px;font-size:14px;font-weight:800;cursor:pointer;color:#fff;background:#1a5fb4}
+.abar button.pr{background:#3b5bdb}.abar button.rs{background:#b45309}.abar button.bk{background:#607d8b}.abar button.fx{background:#0b7285}
+#fmt{display:none;max-width:900px;margin:12px auto;padding:12px 14px;background:#fff;border:1.5px solid #1565c0;border-radius:12px;font-size:14px}
+#fmt .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+#fmt select,#fmt input{padding:5px 8px;border:1px solid #b9c6dd;border-radius:8px;font-size:14px;font-family:inherit}
+#fmt input[type=number]{width:64px}
+#fmt button{border:0;border-radius:8px;background:#1a5fb4;color:#fff;padding:6px 14px;cursor:pointer;font-weight:700}
+#fmt button.del{background:#c62828}
+#pwrap{padding:18px 8px 60px;overflow:hidden}
+.paper{background:#fff;width:794px;margin:0 auto;box-shadow:0 3px 14px rgba(0,0,0,.18);transform-origin:top center}
+#pdoc{padding:40px 42px;font-family:'Traditional Arabic','Sakkal Majalla','Times New Roman',serif}
+#pdoc [contenteditable]{outline:none;border-radius:3px}
+#pdoc [contenteditable]:hover{outline:1px dashed #9db8e8;background:#f4f8ff}
+#pdoc .t{text-align:center;font-size:24px;font-weight:bold;text-decoration:underline;margin:0 0 30px}
+table.emp{width:100%;border-collapse:collapse;border:1.5px solid #000;font-size:17px}
+table.emp td{padding:7px 10px;vertical-align:top}
+table.emp .lb{font-weight:normal}
+table.emp .cl{margin:0 6px}
+table.emp td .vl{display:inline}
+.h3n{font-size:19px;font-weight:bold;margin:28px 0 8px;text-align:right}
+table.notes{width:100%;border-collapse:collapse;font-size:16.5px;table-layout:fixed}
+table.notes th,table.notes td{border:1.5px solid #000;padding:6px 8px;text-align:center;vertical-align:middle;font-weight:normal}
+table.notes th{background:#d9d9d9;font-weight:bold}
+.sigs{display:flex;justify-content:space-between;margin-top:56px;font-size:15.5px;gap:10px}
+.sig{flex:1;text-align:center}
+.sig .sn{font-weight:bold;min-height:22px}
+.sig .dt{border-bottom:2.5px dotted #000;height:34px;margin:6px 12px 0}
+@media print{
+  .topbar,#lib,.abar,#fmt,.foot{display:none!important}
+  body{background:#fff}
+  #pwrap{padding:0;overflow:visible}
+  .paper{box-shadow:none;margin:0;width:auto;transform:none!important}
+  #pdoc [contenteditable]:hover{outline:none;background:none}
+}
+@page{size:A4;margin:0}
+</style>
+</head>
+<body>
+<div class="topbar"><h1>نظام شئون الهيئة الأكاديمية</h1><div class="sub">نماذج جاهزة — تعديل مباشر وطباعة</div><div class="topnav"><a class="navbtn" href="index.html">الرئيسية</a><a class="navbtn" href="calculator.html">حاسبة مكافأة نهاية الخدمة</a><a class="navbtn" href="info.html">بنك المعلومات</a><a class="navbtn" href="archive.html">الأرشيف</a><a class="navbtn on" href="forms.html">نماذج</a></div></div>
+<div id="lib" class="wrap">
+<div class="cards">
+<a class="card" href="#/khulu"><div class="ico">📄</div><div class="ct">شهادة خلو طرف</div><div class="cd">نموذج شهادة خلو طرف لموظفي الهيئة الأكاديمية — كل خانة قابلة للتعديل، مع حفظ تلقائي وطباعة على ورق A4</div></a>
+</div>
+<div class="foot">نظام شئون الهيئة الأكاديمية — جامعة الكويت</div>
+</div>
+<div id="fview" style="display:none">
+<div class="abar">
+<button type="button" class="pr" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
+<button type="button" class="fx" id="fmtbtn">⚙ أدوات وتنسيق الصفحة</button>
+<button type="button" class="rs" id="rstbtn">↺ استعادة النموذج الأصلي</button>
+<button type="button" class="bk" onclick="location.hash='#/'">→ رجوع للنماذج</button>
+</div>
+<div id="fmt">
+<div class="row"><b>نوع الخط:</b><select id="ffont"><option value="'Traditional Arabic','Sakkal Majalla','Times New Roman',serif">Traditional Arabic (كما في النموذج)</option><option value="'Sakkal Majalla','Traditional Arabic',serif">Sakkal Majalla</option><option value="Amiri,'Traditional Arabic',serif">Amiri</option><option value="Arial,Tahoma,sans-serif">Arial</option><option value="'Times New Roman',serif">Times New Roman</option></select>
+<b>حجم الخط:</b><input type="range" id="fsize" min="12" max="26" step="0.5" value="16.5"><span id="fsizev">16.5</span></div>
+<div class="row"><b>هوامش الصفحة (مم):</b> أعلى <input type="number" id="mt" value="11" min="0" max="40"> أسفل <input type="number" id="mb" value="11" min="0" max="40"> يمين <input type="number" id="mr" value="11" min="0" max="40"> يسار <input type="number" id="ml" value="11" min="0" max="40">
+<b>ارتفاع السطر:</b><input type="number" id="flh" value="1.5" step="0.05" min="1" max="2.5" style="width:56px"></div>
+<div class="row"><b>لون رأس جدول الملاحظات:</b><input type="color" id="fhcol" value="#d9d9d9">
+<b>جدول ملاحظات مراكز العمل:</b><button type="button" id="rowadd">+ إضافة صف</button><button type="button" class="del" id="rowdel">− حذف آخر صف</button></div>
+<div class="row" style="color:#5b6784;font-size:12.5px">كل خانة في النموذج قابلة للتعديل بالضغط عليها مباشرة، وكل التعديلات تتحفظ تلقائياً في المتصفح.</div>
+</div>
+<div id="pwrap"><div class="paper" id="paper"><div id="pdoc"></div></div></div>
+</div>
+<script>
+var KHTML='eos_form_khulu_html',KST='eos_form_khulu_st';
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+var EMP=[['رقم الموظف','١٧٦٠١٦٤٦','الاسم','نوريه عبدالكريم عبدالرحيم العوضى'],
+['الرقم المدني','٢٥١١٢١٨٠٠١٨٧','الجنسية','Kuwait'],
+['الفئة','هيئة تدريس','مركز العمل','FACULTY OF SCIENCE'],
+['تاريخ انتهاء الخدمة','٢٠٢٦-١٢-١٧','الوظيفة','Professor'],
+['سبب ترك العمل','Retirement','','']];
+var ROWS=[
+['إدارة شئون التخزين','اخلاء طرف','عبدالله حسين عبدالله الصايغ'],
+['إدارة التأثيث والإسكان','خالي الطرف','عيسى محمد عيسى العدن'],
+['مركز نظم المعلومات','تم عمل اللازم','منير أحمد محمد الشاعر'],
+['صندوق الضمان الاجتماعي','خالي الطرف-غير مشترك','صندوق الضمان الاجتماعي'],
+['إدارة الأمن والسلامة','خالي الطرف','منى بهاء فارس جرجس'],
+['إدارة المكتبات','خالي الطرف','د. سيد علي محمد سيد علي حمزه'],
+['إدارة مكتبة مركز العلوم الطبية','خالي الطرف','دلال حسن علي كمال'],
+['قسم متابعة الدوام والاستقبال - إدارة شئون الهيئة الاكاديمية','خالي الطرف','لولو، خالد عبدالمجيد برمش ادريس'],
+['قسم الاجازات - إدارة شئون الهيئة الاكاديمية','تستحق (٢٨) يوم مقابل إجازة صيفية عن العام الجامعي ٢٠٢٧-٢٠٢٦','منيره غسان محمد المسقور'],
+['الأبحاث','خالي الطرف','فاطمه محمد يوسف الحاتم'],
+['قسم التدقيق المالي والمراجعة - إدارة شئون الهيئة الأكاديمية','خالي الطرف وجارى تسوية مستحقاتها','هاني عبدالبمير عبدالباسط خليل']];
+var SIGS=['المحاسب','المدقق','رئيس قسم التدقيق المالي والمراجعة','مدير إدارة شئون الهيئة الأكاديمية'];
+function cell(l,v){return '<td>'+(l?'<span class="lb" contenteditable="true">'+esc(l)+'</span><span class="cl">:</span> <span class="vl" contenteditable="true">'+esc(v)+'</span>':'')+'</td>'}
+function defHtml(){
+var h='<h2 class="t" contenteditable="true">شهادة خلو طرف</h2><table class="emp"><tbody>';
+EMP.forEach(function(r){h+='<tr>'+cell(r[0],r[1])+cell(r[2],r[3])+'</tr>'});
+h+='</tbody></table><div class="h3n" contenteditable="true">ملاحظات مراكز العمل</div><table class="notes" id="ntab"><colgroup><col style="width:41%"><col style="width:31%"><col style="width:28%"></colgroup><thead><tr><th contenteditable="true">مركز العمل</th><th contenteditable="true">ملاحظات</th><th contenteditable="true">اسم المعتمد</th></tr></thead><tbody>';
+ROWS.forEach(function(r){h+='<tr><td contenteditable="true">'+esc(r[0])+'</td><td contenteditable="true">'+esc(r[1])+'</td><td contenteditable="true">'+esc(r[2])+'</td></tr>'});
+h+='</tbody></table><div class="sigs">';
+SIGS.forEach(function(x){h+='<div class="sig"><div class="sn" contenteditable="true">'+esc(x)+'</div><div class="dt"></div></div>'});
+return h+'</div>'}
+var saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KHTML,$('pdoc').innerHTML)}catch(e){}},400)}
+function applySt(st){var p=$('pdoc');if(st.ff)p.style.fontFamily=st.ff;if(st.fs)p.style.fontSize=st.fs+'px';if(st.lh)p.style.lineHeight=st.lh;p.style.paddingTop=(st.mt!=null?st.mt:11)+'mm';p.style.paddingBottom=(st.mb!=null?st.mb:11)+'mm';p.style.paddingRight=(st.mr!=null?st.mr:11)+'mm';p.style.paddingLeft=(st.ml!=null?st.ml:11)+'mm';var hc=st.hc||'#d9d9d9';var e=$('hdcss');if(!e){e=document.createElement('style');e.id='hdcss';document.head.appendChild(e)}e.textContent='#pdoc table.notes th{background:'+hc+'}'}
+function curSt(){return {ff:$('ffont').value,fs:$('fsize').value,lh:$('flh').value,mt:$('mt').value,mb:$('mb').value,mr:$('mr').value,ml:$('ml').value,hc:$('fhcol').value}}
+function stSave(){try{localStorage.setItem(KST,JSON.stringify(curSt()))}catch(e){}}
+function stLoad(){var st={};try{st=JSON.parse(localStorage.getItem(KST)||'{}')}catch(e){}if(st.ff)$('ffont').value=st.ff;if(st.fs){$('fsize').value=st.fs;$('fsizev').textContent=st.fs}if(st.lh)$('flh').value=st.lh;['mt','mb','mr','ml'].forEach(function(k){if(st[k]!=null)$(k).value=st[k]});if(st.hc)$('fhcol').value=st.hc;applySt(curSt())}
+function route(){var f=location.hash=='#/khulu';$('lib').style.display=f?'none':'';$('fview').style.display=f?'':'none';if(f){fit();if(!$('pdoc').innerHTML){var sv=null;try{sv=localStorage.getItem(KHTML)}catch(e){}$('pdoc').innerHTML=sv||defHtml()}stLoad()}}
+function fit(){var paper=$('paper');var w=Math.min(document.documentElement.clientWidth-16,794);var sc=w/794;paper.style.transform=sc<1?'scale('+sc+')':'';$('pwrap').style.height=sc<1?(paper.offsetHeight*sc+20)+'px':''}
+window.addEventListener('resize',fit);window.addEventListener('hashchange',route);
+$('pdoc').addEventListener('input',save);
+$('fmtbtn').onclick=function(){var f=$('fmt');f.style.display=f.style.display?'':'block'};
+$('rstbtn').onclick=function(){if(!confirm('استعادة النموذج الأصلي؟ كل التعديلات المحفوظة على هذه الصفحة ستمسح.'))return;try{localStorage.removeItem(KHTML);localStorage.removeItem(KST)}catch(e){}$('pdoc').innerHTML=defHtml();location.reload()};
+['ffont','fsize','flh','mt','mb','mr','ml','fhcol'].forEach(function(id){$(id).addEventListener('input',function(){$('fsizev').textContent=$('fsize').value;applySt(curSt());stSave()})});
+$('rowadd').onclick=function(){var tb=document.querySelector('#ntab tbody');var tr=tb.insertRow();for(var i=0;i<3;i++){var td=tr.insertCell();td.contentEditable='true'}save()};
+$('rowdel').onclick=function(){var tb=document.querySelector('#ntab tbody');if(tb.rows.length>1){tb.deleteRow(-1);save()}};
+route();
+</script>
+</body>
+</html>
