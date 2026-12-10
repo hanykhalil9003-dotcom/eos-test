@@ -182,3 +182,30 @@ window.fmtApply=function(){
 };
 if(inner.value==='bold')window.FIN.r();
 })();
+
+/* Explicit browser-local defaults for Finance page formatting only. */
+(()=>{
+'use strict';
+const $=x=>document.getElementById(x), panel=$('ffmt_b');if(!panel||!window.FIN||$('fin-layout-save'))return;
+const key='eos_fin_layout_default_v1';
+const ids=['ffont','ffsize','ffindr','ffindl','ffcw_b','ffcw_t','fftb','fftbi','ffhh','fffh','ffrh_h','ffrh_b','ffrh_t','ffpaper_r','ffpaper_l'];
+const read=(storage,k)=>{try{return JSON.parse(storage.getItem(k)||'null')}catch{return null}};
+const values=()=>Object.fromEntries(ids.map(id=>[id,$(id)?.value||'']));
+const settings=Object.fromEntries(ids.map(id=>[id,'']));
+function valid(id,v){const e=$(id);if(!e||typeof v!=='string'||v==='')return '';if(e.tagName==='SELECT')return [...e.options].some(o=>o.value===v)?v:'';const x=Number(v), lo=Number(e.min), hi=Number(e.max);return /^\d+(?:\.\d+)?$/.test(v)&&x>=lo&&x<=hi?v:''}
+function notify(msg){status.textContent=msg}
+function emit(id){const e=$(id);if(e)e.dispatchEvent(new Event('input',{bubbles:true}))}
+function apply(data){for(const id of ids){const e=$(id);if(e)e.value=valid(id,data[id])}window.fmtSet();for(const id of ['ffrh_h','ffpaper_r'])emit(id);window.FIN.r()}
+const bar=document.createElement('div');bar.className='noprint';bar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px;background:#edf5ff;border:1px solid #cfdef3;border-radius:9px';
+function button(id,title){const b=document.createElement('button');b.type='button';b.id=id;b.textContent=title;b.style.margin='0';return b}
+const save=button('fin-layout-save','حفظ التنسيق كافتراضي'), reset=button('fin-layout-reset','الرجوع للتنسيق الأصلي');
+const status=document.createElement('div');status.setAttribute('role','status');status.style.cssText='flex-basis:100%;color:#244569;font-size:13px';
+bar.append(save,reset,status);panel.prepend(bar);
+const hint='الافتراضي للمعاملات الجديدة على هذا المتصفح فقط. لا يغيّر بيانات الموظف أو نص الكتاب أو السجلات المحفوظة.';
+notify(hint);
+save.onclick=()=>{const d=values();for(const id of ids)d[id]=valid(id,d[id]);try{localStorage.setItem(key,JSON.stringify(d));notify('تم حفظ التنسيق كافتراضي للمعاملات الجديدة في هذا المتصفح.')}catch{notify('لم يتم الحفظ. هذا المتصفح لا يتيح التخزين.')}};
+reset.onclick=()=>{try{localStorage.removeItem(key)}catch{notify('تعذّر حذف الافتراضي المحفوظ. لم يتغيّر التنسيق.');return}apply(settings);notify('تم الرجوع للتنسيق الأصلي وإلغاء الافتراضي المحفوظ. السجلات لم تتغيّر.')};
+const originalLoad=FIN.loadData;FIN.loadData=function(d){const r=originalLoad.apply(this,arguments);const c=d?.full?.ctl;if(c){const f=read(localStorage,'eos_fmt');if(f&&Object.hasOwn(f,'tbi')&&$('fftbi')&&!Object.hasOwn(c,'fftbi'))$('fftbi').value=f.tbi||'';for(const [id,group] of [['ffrh_h',['ffrh_h','ffrh_b','ffrh_t']],['ffpaper_r',['ffpaper_r','ffpaper_l']]])if(group.every(i=>Object.hasOwn(c,i)))emit(id);window.fmtApply();window.FIN.r()}return r};
+const initial=read(localStorage,key), draft=read(localStorage,'app_draft_v1');
+if(initial&&(!draft||draft.kind!=='fin'||!draft.fin))apply(initial);
+})();
