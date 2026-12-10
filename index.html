@@ -214,5 +214,31 @@ const apply=()=>{const v=accent?.value;if(/^#[0-9a-f]{6}$/i.test(v||''))document
 accent?.addEventListener('change',apply);document.getElementById('uireset')?.addEventListener('click',apply);apply();
 })();
 </script>
+
+<style>
+@media screen and (min-width:1024px) and (hover:hover) and (pointer:fine){
+body:has(#sidenav) .topbar+.wrap.home-menu-grid{display:grid;grid-template-columns:clamp(172px,17vw,214px) minmax(0,1fr);grid-template-rows:auto auto;column-gap:22px;align-items:start;width:auto;max-width:1232px;margin:0 auto;padding:26px 24px 70px}
+.home-menu-grid>.cards{grid-column:2;grid-row:1}
+.home-menu-grid>.foot{grid-column:1/-1;grid-row:2}
+.home-menu-grid #sidenav{grid-column:1;grid-row:1;position:relative;inset:auto;z-index:auto;width:auto;max-height:none;overflow:visible;background:color-mix(in srgb,var(--menu-hue,#153d7c) 6%,white)!important;border:1px solid color-mix(in srgb,var(--menu-hue,#153d7c) 22%,white);border-radius:16px;box-shadow:0 5px 16px #18335b10;padding:10px 11px;color:#202e46}
+.home-menu-grid #sidenav>b{color:var(--menu-hue,#153d7c)!important;border-bottom:1px solid color-mix(in srgb,var(--menu-hue,#153d7c) 20%,white);margin:0 0 5px;padding:3px 4px 7px}
+.home-menu-grid #sidenav details{padding:0 2px;margin:2px 0}
+.home-menu-grid #sidenav details[open],.home-menu-grid #sidenav :is(a,summary):hover{background:color-mix(in srgb,var(--menu-hue,#153d7c) 10%,white);color:var(--menu-hue,#153d7c)}
+.home-menu-grid #sidenav summary{color:#202e46;padding:5px 4px}
+.home-menu-grid #sidenav summary::before{color:var(--menu-hue,#153d7c)!important}
+.home-menu-grid #sidenav details a{color:#202e46;padding-block:4px}
+}
+@media screen{#uipanel{overscroll-behavior:contain}#uipanel>.cr:last-child{position:sticky;bottom:-1px;z-index:2;background:#fff;padding:5px 0;border-top:1px solid #dbe5f1}#uipanel>.cr:last-child button{max-width:100%}}
+</style>
+<script>
+(()=>{
+const n=document.getElementById('sidenav'), w=document.querySelector('.topbar+.wrap');
+if(!n||!w)return;
+w.classList.add('home-menu-grid');w.prepend(n);
+const sync=()=>{let a='';try{a=localStorage.getItem('eos_ui_accent_v1')||''}catch{}n.style.setProperty('--menu-hue',/^#[0-9a-f]{6}$/i.test(a)?a:'#153d7c')};
+document.getElementById('eos-look-accent')?.addEventListener('change',sync);
+document.getElementById('uireset')?.addEventListener('click',sync);window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);sync();
+})();
+</script>
 </body>
 </html>
