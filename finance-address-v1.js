@@ -460,3 +460,28 @@ document.addEventListener('DOMContentLoaded',()=>{
  const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);try{salaryPickerSync()}catch(e){}return o};
  salaryPickerSync();
 });
+
+// Historical KU faculty steps, salary-table scan pp. 16, 17 and 19.
+document.addEventListener('DOMContentLoaded',()=>{
+ const get=id=>document.getElementById(id), salary=get('sal'), salary1=get('sal1');
+ const picker=get('eos_salary_step');if(!salary||!salary1||!picker||get('eos_salary1_step'))return;
+ const table={'أستاذ مساعد':[460,620],'أستاذ مشارك':[590,750],'أستاذ':[720,880]}, cutoff=Date.UTC(2006,8,1);
+ const first=document.createElement('select');first.id='eos_salary1_step';first.setAttribute('aria-label','خطوة الراتب الأساسي للفترة الأولى');salary1.before(first);
+ const manual=new WeakMap();
+ picker.addEventListener('change',()=>{manual.set(salary,!picker.value)},true);
+ first.addEventListener('change',()=>{manual.set(salary1,!first.value);salary1.value=first.value;salary1.dispatchEvent(new Event('input',{bubbles:true}));if(!first.value)salary1.focus()});
+ function apply(p,input,choices){
+  const key=choices.join(',');if(p.dataset.steps!==key){p.replaceChildren(new Option('— يدوي —',''),...choices.map(v=>new Option(v,v)));p.dataset.steps=key}
+  p.hidden=!choices.length;const v=input.value;const sel=!manual.get(input)&&v!==''&&choices.includes(String(Number(v)))?String(Number(v)):'';
+  p.value=sel;input.hidden=!!sel&&!p.hidden;
+ }
+ function sync(){
+  const c=get('ecat').value, end=parseD(get('end').value)?.d, old=end&&+end<cutoff;
+  const r=table[String(get('rank').value).replaceAll('"','').trim()], steps=r?Array.from({length:9},(_,i)=>String(r[0]+i*20)):[];
+  if(c==='fac'&&old)apply(picker,salary,steps);
+  if(c==='sup'&&old)apply(picker,salary,[]);
+  const two=get('g_sal1').style.display!=='none';apply(first,salary1,c==='fac'&&two?steps:[]);
+ }
+ const orig=window.render;window.render=function(){const result=orig.apply(this,arguments);sync();return result};
+ sync();
+});
