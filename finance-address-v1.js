@@ -299,24 +299,51 @@ window.FinanceOpeningPreview();
 
 });
 
-// Keep each printed Finance date with its preposition at narrow manual widths.
+// Finance-only print layout; saved text and amounts are never rewritten.
 document.addEventListener('DOMContentLoaded',()=>{
  const paper=document.getElementById('fpaper');if(!paper)return;
  const style=document.createElement('style');
- style.textContent='#fpaper table.c th .fp-date-pair{display:inline-block;white-space:nowrap;overflow-wrap:normal}';
+ style.textContent='#fpaper .fp-date-pair{display:inline-block;white-space:nowrap;overflow-wrap:normal}#fpaper .fp-opening-date{display:inline-block;white-space:nowrap;unicode-bidi:isolate;direction:ltr}';
  document.head.append(style);
- const dates=/\s*(?:<br\s*\/?\s*>\s*)?(من|حتى)(?:\s|&nbsp;)*(<span class="nw">([0-9٠-٩۰-۹]{1,2}\s*\/\s*[0-9٠-٩۰-۹]{1,2}\s*\/\s*[0-9٠-٩۰-۹]{2,4})\s*<\/span>)/g;
- function pairDates(){
+ const d='[0-9٠-٩۰-۹]';
+ const full=`${d}{1,2}\\s*/\\s*${d}{1,2}\\s*/\\s*${d}{2,4}`;
+ const dates=new RegExp(`(?:<br\\s*/?\\s*>|^|(?<=[\\s;>]))(من|إلى|الى|إلي|الي|حتى|وحتى|وإلى|والى)(?:\\s|&nbsp;)*<span class="nw">(${full})(\\s*م)?\\s*</span>`,'g');
+ const academic=new RegExp(`عن[\\s\\u00a0]+العام(?:\\s|<br\\s*/?\\s*>|&nbsp;)+الجامعي(?:\\s|<br\\s*/?\\s*>|&nbsp;)+(${d}{4}\\s*[/–—-]\\s*${d}{4})`,'g');
+ function unit(lead,text){return `<span class="fp-date-pair nw">${lead}&nbsp;<bdi dir="ltr">${text}</bdi></span>`}
+ function tidyHeaders(){
   paper.querySelectorAll('table.c th').forEach(th=>{
-   if(!th.querySelector('.fp-date-pair')){
-    const html=th.innerHTML, replacement=html.replace(dates,(_,lead,span,date)=>(lead==='حتى'?'<br>':' ')+`<span class="fp-date-pair nw">${lead}&nbsp;<bdi dir="ltr">${date}</bdi></span>`);
-    if(replacement!==html)th.innerHTML=replacement;
+   if(!th.dataset.fpDates){
+    th.dataset.fpDates='1';
+    let html=th.innerHTML.replace(dates,(_,lead,date,sfx)=>(lead==='من'?'':'<br>')+unit(lead,date+(sfx||'')));
+    html=html.replace(academic,(_,y)=>`<span class="fp-date-pair nw">عن العام الجامعي</span> <bdi class="fp-date-pair nw" dir="ltr">${y}</bdi>`);
+    if(html!==th.innerHTML)th.innerHTML=html;
    }
    const css=getComputedStyle(th), room=th.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-1;
-   if(room>0)th.querySelectorAll('.fp-date-pair').forEach(unit=>{unit.style.fontSize='';for(let size=10;unit.offsetWidth>room&&size>5;){size-=.25;unit.style.fontSize=size+'pt'}});
+   if(room>0)th.querySelectorAll('.fp-date-pair').forEach(el=>{el.style.fontSize='';for(let size=10;el.offsetWidth>room&&size>5;){size-=.25;el.style.fontSize=size+'pt'}});
   });
  }
- const observer=new MutationObserver(()=>{observer.disconnect();try{pairDates()}finally{observer.observe(paper,{childList:true,subtree:true})}});
- pairDates();observer.observe(paper,{childList:true,subtree:true});
- window.addEventListener('resize',pairDates);window.addEventListener('beforeprint',pairDates);
+ function tidyOpening(){
+  const body=paper.querySelector('#fbody');if(!body)return;
+  for(const el of body.children){
+   if(el.tagName==='TABLE')break;
+   if(!el.classList.contains('fb')||el.classList.contains('fsub'))continue;
+   // Only complete dates in the opening; stop before the request/body text.
+   if(/^\s*(?:لذا يرجى|يرجى التكرم|برجاء)/.test(el.textContent))break;
+   for(const date of el.querySelectorAll('.nw:not(.fp-opening-date)')){
+    const m=date.textContent.match(new RegExp(`^(${d}{1,2})\\s*/\\s*(${d}{1,2})\\s*/\\s*(${d}{4})(?:\\s*م)?(\\s*)$`));
+    if(!m)continue;
+    const n=t=>Number(Array.from(t,c=>{const cp=c.codePointAt(0);return cp>=1776?cp-1776:cp>=1632?cp-1632:c}).join(''));
+    const dt=new Date(Date.UTC(n(m[3]),n(m[2])-1,n(m[1])));
+    if(dt.getUTCFullYear()!==n(m[3])||dt.getUTCMonth()!==n(m[2])-1||dt.getUTCDate()!==n(m[1]))continue;
+    const next=date.nextSibling;
+    if(next?.nodeType===3&&/^\s*م(?=\s|[،,.;؛\u2069]|$)/.test(next.data))next.data=next.data.replace(/^\s*م(?=\s|[،,.;؛\u2069]|$)/,'');
+    date.classList.add('fp-opening-date');date.textContent=`${m[1]}/ ${m[2]}/ ${m[3]}م`;
+    if(m[4])date.after(document.createTextNode(m[4]));
+   }
+  }
+ }
+ function apply(){tidyHeaders();tidyOpening()}
+ const observer=new MutationObserver(()=>{observer.disconnect();try{apply()}finally{observer.observe(paper,{childList:true,subtree:true})}});
+ apply();observer.observe(paper,{childList:true,subtree:true});
+ window.addEventListener('resize',apply);window.addEventListener('beforeprint',apply);
 });
