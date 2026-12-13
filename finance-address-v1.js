@@ -266,6 +266,7 @@ function dateText(value){
  if(!hit)return ''; const [,d,m,y]=hit;const dt=new Date(Date.UTC(+y,+m-1,+d));
  return dt.getUTCFullYear()===+y&&dt.getUTCMonth()===+m-1&&dt.getUTCDate()===+d?`${+d}/${+m}/${y}`:'';
 }
+const printDate=d=>'\u2066'+d.replaceAll('/','/ ')+'م\u2069';
 window.FinanceOpeningPreview=()=>{
  const kw=$('fnat').value==='kw';const requested=$('fg_mode').value==='retire', on=requested&&kw; $('fg_end_fields').hidden=!kw;$('fg_end_scope').hidden=kw; const selectedReason=$('fg_reason').value;$('fg_print_effective_row').hidden=!selectedReason;$('fg_date_style_row').hidden=!selectedReason; $('fg_scope').hidden=!requested||on; $('fg_fields').hidden=!on;$('fg_prior_fields').hidden=!$('fg_prior_on').checked;originalLabel.hidden=on;if(editor?.classList.contains('rtew'))editor.hidden=on;
  if(!on)return null;
@@ -275,12 +276,12 @@ window.FinanceOpeningPreview=()=>{
  const no=$('fg_dec_no').value.trim().replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632));
  const date=dateText($('fg_dec_date').value);
  const by=issuers[$('fg_issuer').value]||issuers[0];
- const officialDate=date?'\u2066'+date.replaceAll('/',' /')+'م\u2069':'';
+ const officialDate=date?printDate(date):'';
  const number=/^\d+$/.test(no)?no:'';
  const serviceDate=dateText($('fg_print_effective').value);
  const style=$('fg_date_style').value;
- const form={plain:['اعتبارً من  ','$1 / $2/ $3'],start:['اعتباراُ من بداية يوم ','$1 /$2/ $3'],finish:['اعتبارُ من نهاية يوم ','$1/ $2/ $3']}[style];
- const effectiveLead=form?form[0]+(serviceDate?'\u2066'+serviceDate.replace(/^(\d+)\/(\d+)\/(\d+)$/,form[1])+'\u2069':'تاريخ نهاية الخدمة'):'[صيغة التاريخ الفعلي]';
+ const form={plain:['اعتباراً من ','$1/ $2/ $3'],start:['اعتباراُ من بداية يوم ','$1/ $2/ $3'],finish:['اعتبارُ من نهاية يوم ','$1/ $2/ $3']}[style];
+ const effectiveLead=form?form[0]+(serviceDate?'\u2066'+serviceDate.replace(/^(\d+)\/(\d+)\/(\d+)$/,form[1])+'م\u2069':'تاريخ نهاية الخدمة'):'[صيغة التاريخ الفعلي]';
  const subject=who ? ({retire:`إحالة ${who} إلى التقاعد`,resign:`قبول استقالة ${who}`,end:`انتهاء خدمات ${who}`,age:`انتهاء خدمات ${who}`}[reason]||'لم يُحدد سبب انتهاء الخدمة لهذه الصياغة') : 'لم يُحدد لقب الموظف';
  const tail=reason&&who?` ${effectiveLead}${reason==='age'?` لبلوغ${female?'ها':'ه'} السن القانوني لإنتهاء الخدمة`:''}، وتسوية ${c} وفقاً للقوانين واللوائح.`:'';
  $('fg_summary').textContent=`اللقب: ${a||'لم يُدخل بعد'} · التاريخ في الكتاب: ${serviceDate||'لم يُدخل بعد'}`;
@@ -288,7 +289,7 @@ window.FinanceOpeningPreview=()=>{
  const main=`${decisionLead} ${by} رقـم (${number||'رقم القرار'}) بتاريخ ${officialDate||'تاريخ القرار'} فــى شـأن ${subject}${tail}`;
  if(!$('fg_prior_on').checked)return [salute+' '+main];
  const prevNo=$('fg_prior_no').value.trim(), prevDate=dateText($('fg_prior_date').value), prevText=$('fg_prior_text').value.trim();
- return [salute,`إلحاقاً الى كتابنا رقم (${prevNo||'رقم الكتاب السابق'}) بتاريخ ${prevDate||'تاريخ الكتاب السابق'}${prevText?' '+prevText:''}`,main];
+ return [salute,`إلحاقاً الى كتابنا رقم (${prevNo||'رقم الكتاب السابق'}) بتاريخ ${prevDate?printDate(prevDate):'تاريخ الكتاب السابق'}${prevText?' '+prevText:''}`,main];
 };
 for(const k of id)$(k).addEventListener('input',()=>FIN.r());
 const loadSource=FIN.load;FIN.load=function(recordId){const src=recAll().find(x=>x.id===recordId&&['eos','sup','lec'].includes(x.form||'eos'));if(src){const nat=String(src.data?.nat||'').trim().normalize('NFKC').replace(/[\u064B-\u065F\u0640]/g,'');$('fg_reason').value=/^(?:كويتي(?:ة)?|الكويت)$/.test(nat)?(reasonByRecord.get(src.data?.reason)||''):'';}return loadSource.apply(this,arguments);};
