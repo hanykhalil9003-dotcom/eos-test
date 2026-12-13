@@ -374,15 +374,18 @@ document.addEventListener('DOMContentLoaded',()=>{
   const openingCount=(paper.querySelector('#fbody')?.querySelector(':scope > .fsub')&&document.getElementById('fnat')?.value==='kw'&&document.getElementById('fg_mode')?.value==='retire'&&document.getElementById('fg_prior_on')?.checked)?3:1;
   for(let i=0;i<=openingCount&&el?.classList.contains('fb')&&!el.classList.contains('fwords');i++,el=el.nextElementSibling)el.classList.toggle('fin-local-prose',!!prose);
  }
- const key='eos_fin_print_default_v1';
- const formatIds=['ffont','ffsize','ffindr','ffindl','ffcw_b','ffcw_t','fftb','ffhh','fffh',...controls.map(([id])=>id)];
- function saved(){try{const o=JSON.parse(localStorage.getItem(key)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch{return null}}
+ const key='eos_fin_layout_default_v1', interim='eos_fin_print_default_v1';
+ const formatIds=['ffont','ffsize','ffindr','ffindl','ffcw_b','ffcw_t','fftb','fftbi','ffhh','fffh','ffrh_h','ffrh_b','ffrh_t','ffpaper_r','ffpaper_l','ffjust',...controls.map(([id])=>id)];
+ const read=k=>{try{const o=JSON.parse(localStorage.getItem(k)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch{return null}};
+ function saved(){const old=read(key),recent=read(interim);return old||recent?{...old,...recent}:null}
+ $('fin-layout-save')?.parentElement.remove();
  const save=document.createElement('button'), restore=document.createElement('button'), status=document.createElement('div');
- for(const b of [save,restore])b.type='button';save.textContent='حفظ التنسيق كافتراضي';restore.textContent='استعادة التنسيق الافتراضي';save.id='ff_save_default';restore.id='ff_use_default';status.className='note';status.setAttribute('role','status');panel.append(save,restore,status);
- function use(){const d=saved();if(!d)return false;for(const id of formatIds)if(typeof d[id]==='string')$(id).value=d[id];window.fmtSet();apply();return true}
- save.onclick=()=>{try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(formatIds.map(id=>[id,$(id).value]))));status.textContent='تم حفظ التنسيق الافتراضي في هذا المتصفح.'}catch{status.textContent='تعذر حفظ التنسيق الافتراضي.'}};
+ for(const b of [save,restore])b.type='button';save.textContent='حفظ التنسيق كافتراضي';restore.textContent='استعادة التنسيق الافتراضي';save.id='fin-layout-save';restore.id='ff_use_default';status.className='note';status.setAttribute('role','status');const reset=document.createElement('button');reset.type='button';reset.id='fin-layout-reset';reset.textContent='الرجوع للتنسيق الأصلي';panel.append(save,restore,reset,status);
+ function use(d=saved()){if(!d)return false;for(const id of formatIds)if(typeof d[id]==='string'&&$(id))$(id).value=d[id];window.fmtSet();for(const id of ['ffrh_h','ffpaper_r'])$(id)?.dispatchEvent(new Event('input',{bubbles:true}));window.fmtApply();FIN.r();apply();return true}
+ save.onclick=()=>{try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(formatIds.map(id=>[id,$(id)?.value||'']))));localStorage.removeItem(interim);status.textContent='تم حفظ التنسيق الافتراضي في هذا المتصفح.'}catch{status.textContent='تعذر حفظ التنسيق الافتراضي.'}};
  restore.onclick=()=>{status.textContent=use()?'تمت استعادة التنسيق الافتراضي.':'لا يوجد تنسيق افتراضي محفوظ.'};
+ reset.onclick=()=>{try{localStorage.removeItem(key);localStorage.removeItem(interim);use(Object.fromEntries(formatIds.map(id=>[id,''])));status.textContent='تم إلغاء التنسيق الافتراضي والرجوع للتنسيق الأصلي.'}catch{status.textContent='تعذر إلغاء التنسيق الافتراضي.'}};
  const load=FIN.loadData;FIN.loadData=function(d){if(d)for(const [id] of controls)$(id).value=d.full?.ctl?.[id]??'';const result=load.apply(this,arguments);apply();return result};
- new MutationObserver(apply).observe(paper,{childList:true});window.addEventListener('beforeprint',apply);if(location.hash==='#/fin')use();apply();
+ new MutationObserver(apply).observe(paper,{childList:true});window.addEventListener('beforeprint',apply);const draft=read('app_draft_v1');if(location.hash==='#/fin'&&!(draft?.kind==='fin'&&draft?.fin))use();apply();
  const show=FIN.show;let entered=location.hash==='#/fin';window.addEventListener('hashchange',()=>{if(location.hash!=='#/fin')entered=false});FIN.show=function(){if(!entered){entered=true;if(!window.RECCUR)use()}return show.apply(this,arguments)};
 });
