@@ -281,8 +281,8 @@ window.FinanceOpeningPreview=()=>{
  const style=$('fg_date_style').value;
  const form={plain:['اعتبارً من  ','$1 / $2/ $3'],start:['اعتباراُ من بداية يوم ','$1 /$2/ $3'],finish:['اعتبارُ من نهاية يوم ','$1/ $2/ $3']}[style];
  const effectiveLead=form?form[0]+(serviceDate?'\u2066'+serviceDate.replace(/^(\d+)\/(\d+)\/(\d+)$/,form[1])+'\u2069':'تاريخ نهاية الخدمة'):'[صيغة التاريخ الفعلي]';
- const subject=who ? ({retire:`إحالة ${who} إلى التقاعد`,resign:`قبول استقالة ${who}`,end:`انتهاء خدمات ${who}`,age:`قبول انتهاء خدمات ${who} لبلوغ${female?'ها':'ه'} السن القانوني لإنهاء الخدمة`}[reason]||'لم يُحدد سبب انتهاء الخدمة لهذه الصياغة') : 'لم يُحدد لقب الموظف';
- const tail=reason&&who?` ${effectiveLead}، وتسوية ${c} وفقاً للقوانين واللوائح.`:'';
+ const subject=who ? ({retire:`إحالة ${who} إلى التقاعد`,resign:`قبول استقالة ${who}`,end:`انتهاء خدمات ${who}`,age:`انتهاء خدمات ${who}`}[reason]||'لم يُحدد سبب انتهاء الخدمة لهذه الصياغة') : 'لم يُحدد لقب الموظف';
+ const tail=reason&&who?` ${effectiveLead}${reason==='age'?` لبلوغ${female?'ها':'ه'} السن القانوني لإنتهاء الخدمة`:''}، وتسوية ${c} وفقاً للقوانين واللوائح.`:'';
  $('fg_summary').textContent=`اللقب: ${a||'لم يُدخل بعد'} · التاريخ في الكتاب: ${serviceDate||'لم يُدخل بعد'}`;
  const salute=$('fg_salute').value.trim()||greeting;
  const main=`${decisionLead} ${by} رقـم (${number||'رقم القرار'}) بتاريخ ${officialDate||'تاريخ القرار'} فــى شـأن ${subject}${tail}`;
