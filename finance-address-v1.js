@@ -389,3 +389,53 @@ document.addEventListener('DOMContentLoaded',()=>{
  new MutationObserver(apply).observe(paper,{childList:true});window.addEventListener('beforeprint',apply);const draft=read('app_draft_v1');if(location.hash==='#/fin'&&!(draft?.kind==='fin'&&draft?.fin))use();apply();
  const show=FIN.show;let entered=location.hash==='#/fin';window.addEventListener('hashchange',()=>{if(location.hash!=='#/fin')entered=false});FIN.show=function(){if(!entered){entered=true;if(!window.RECCUR)use()}return show.apply(this,arguments)};
 });
+
+// Lecturer award basis: preserve old records until the operator supplies and confirms basic pay.
+document.addEventListener('DOMContentLoaded',()=>{
+ const get=id=>document.getElementById(id), salary=get('sal'), cat=get('ecat'), label=get('lbl_sal');
+ if(!salary||!cat||!label)return;
+ const wording='آخر مرتب أساسي عند انتهاء الخدمة';
+ const picker=document.createElement('select');picker.id='lec_basic_step';picker.setAttribute('aria-label',wording);salary.before(picker);
+ const box=document.createElement('div');box.className='note';salary.after(box);
+ const note=document.createElement('span'), choose=document.createElement('button'), confirmBasic=document.createElement('button');
+ for(const b of [choose,confirmBasic])b.type='button';
+ choose.textContent='إدخال آخر مرتب أساسي';confirmBasic.textContent='تأكيد المرتب الأساسي';box.append(note,choose,confirmBasic);
+ const isLec=()=>cat.value==='lec';
+ let loading=null;const active=()=>loading||curId||window.RECCUR;
+ const legacy=()=>{const id=active();return id&&recAll().find(x=>x.id===id&&(x.form==='lec'||x.data?.ecat==='lec')&&x.data?.salaryBasis!=='last-basic')};
+ let migration=null;
+ function sync(){
+  const on=isLec(), old=on&&legacy();
+  if(!on||!old||migration?.id!==active())migration=null;
+  const editing=!!migration, confirmed=editing&&migration.confirmed===salary.value;
+  picker.hidden=!on||(old&&!editing);box.hidden=!old;salary.readOnly=old&&!editing;
+  choose.hidden=!old||editing;confirmBasic.hidden=!editing||confirmed;
+  note.textContent=!old?'':!editing?'سجل سابق: المبلغ محفوظ كما أُدخل في الخانة القديمة للمفردات. لتحديث السجل، أدخل آخر مرتب أساسي وأكّده.':confirmed?'تم تأكيد المرتب الأساسي. احفظ لتطبيقه على السجل.':'أدخل آخر مرتب أساسي وأكّده قبل حفظ التعديل.';
+  if(on&&(!old||editing)){
+   const steps=FIN.RANKS.find(x=>x.name===get('rank').value)?.L?.basic;
+   const key=steps?.join(',')||'';
+   if(picker.dataset.steps!==key){const values=steps?Array.from({length:Math.floor((steps[1]-steps[0])/steps[2])+1},(_,i)=>String(steps[0]+steps[2]*i)):[];picker.replaceChildren(new Option('— يدوي —',''),...values.map(v=>new Option(v,v)));picker.dataset.steps=key;}
+   const v=salary.value===''?'':String(Number(salary.value));picker.value=v;if(picker.selectedIndex<0)picker.value='';
+   label.textContent=wording+' (د.ك)';label.htmlFor=picker.id;
+   const line=get('paper').querySelector('.l8'), first=line?.firstChild;
+   if(first?.nodeType===3)first.textContent=first.textContent.replace('إجمالي مفردات المرتب (بدون بدل السكن) عند انتهاء الخدمة',wording);
+  }else label.htmlFor=salary.id;
+  salary.hidden=!picker.hidden&&!!picker.value;
+  const chip=get('ec_sal');if(chip?.firstChild?.nodeType===3)chip.firstChild.textContent=(on&&old&&!editing?'إجمالي مفردات المرتب':'آخر مرتب أساسي')+': ';
+ }
+ const recalc=()=>salary.dispatchEvent(new Event('input',{bubbles:true}));
+ picker.addEventListener('change',()=>{salary.value=picker.value;recalc();if(!picker.value)salary.focus()});
+ choose.onclick=()=>{migration={id:active(),confirmed:null};salary.value='';recalc();salary.focus()};
+ confirmBasic.onclick=()=>{if(!migration||!(Number(salary.value)>0))return say('أدخل آخر مرتب أساسي صحيح أولاً');migration.confirmed=salary.value;sync()};
+ const oldRender=window.render;window.render=function(){const old=isLec()&&legacy();if(old&&migration?.id!==active()){const saved=old.data?.full?.ctl?.sal??old.data?.sal??'';salary.value=saved}const r=oldRender.apply(this,arguments);sync();return r};
+ const oldLoad=window.recLoad;window.recLoad=function(id){migration=null;loading=id;try{return oldLoad.apply(this,arguments)}finally{loading=null;sync()}};
+ const oldNew=window.recNew;window.recNew=function(){migration=null;const r=oldNew.apply(this,arguments);sync();return r};
+ const oldData=window.recData;window.recData=function(){const d=oldData.apply(this,arguments);if(isLec()&&(!legacy()||migration?.confirmed===salary.value))d.salaryBasis='last-basic';return d};
+ for(const key of ['recSave','recUpdate','recSaveNew','goFin']){
+  const old=window[key];if(typeof old!=='function')continue;
+  window[key]=function(){if(isLec()&&legacy()&&(!migration||migration.confirmed!==salary.value)){say('أكّد آخر مرتب أساسي قبل حفظ أو تحويل هذا السجل السابق');return}const r=old.apply(this,arguments);sync();return r};
+ }
+ for(const [id,fn] of [['esupd','recUpdate'],['esnew','recSave']]){const b=get(id);if(b)b.onclick=()=>window[fn]()}
+ const done=get('esdone');if(done){const old=done.onclick;done.onclick=function(){if(isLec()&&legacy())return window.recNew();return old?.apply(this,arguments)}}
+ sync();
+});
