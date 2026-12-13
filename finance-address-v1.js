@@ -314,12 +314,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   paper.querySelectorAll('table.c th').forEach(th=>{
    if(!th.dataset.fpDates){
     th.dataset.fpDates='1';
+    if(th.classList.contains('l')&&/^البيـ+ان$/.test(th.textContent.trim())){th.innerHTML='<span class="fp-date-pair nw">البيان</span>';}
     let html=th.innerHTML.replace(dates,(_,lead,date,sfx)=>(lead==='من'?'':'<br>')+unit(lead,date+(sfx||'')));
     html=html.replace(academic,(_,y)=>`<span class="fp-date-pair nw">عن العام الجامعي</span> <bdi class="fp-date-pair nw" dir="ltr">${y}</bdi>`);
     if(html!==th.innerHTML)th.innerHTML=html;
    }
    const css=getComputedStyle(th), room=th.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-1;
-   if(room>0)th.querySelectorAll('.fp-date-pair').forEach(el=>{el.style.fontSize='';for(let size=10;el.offsetWidth>room&&size>5;){size-=.25;el.style.fontSize=size+'pt'}});
+   if(room>0)th.querySelectorAll('.fp-date-pair').forEach(el=>{el.style.fontSize='';for(let size=parseFloat(css.fontSize)*.75;el.offsetWidth>room&&size>5;){size-=.25;el.style.fontSize=size+'pt'}});
   });
  }
  function tidyOpening(){
@@ -342,8 +343,46 @@ document.addEventListener('DOMContentLoaded',()=>{
    }
   }
  }
+ paper._finTidyHeaders=tidyHeaders;
  function apply(){tidyHeaders();tidyOpening()}
  const observer=new MutationObserver(()=>{observer.disconnect();try{apply()}finally{observer.observe(paper,{childList:true,subtree:true})}});
  apply();observer.observe(paper,{childList:true,subtree:true});
  window.addEventListener('resize',apply);window.addEventListener('beforeprint',apply);
+});
+
+// Separate Finance typography controls, stored with the letter's other controls.
+document.addEventListener('DOMContentLoaded',()=>{
+ const $=id=>document.getElementById(id), panel=$('ffmt_b'),paper=$('fpaper');if(!panel||!paper||!window.FIN)return;
+ const controls=[['ff_open_pt','حجم خط نص المقدمة (نقطة، فارغ = كما هو)'],['ff_header_pt','حجم خط بيانات أعلى الكتاب (نقطة، فارغ = كما هو)'],['ff_subject_pt','حجم خط الموضوع (نقطة، فارغ = كما هو)'],['ff_table_head_pt','حجم خط صف عناوين الجدول (نقطة، فارغ = كما هو)'],['ff_table_items_pt','حجم خط صفوف المفردات (نقطة، فارغ = كما هو)']];
+ const style=document.createElement('style');style.textContent=`
+ #fpaper .fin-local-prose,#fpaper .fin-local-prose *{font-size:var(--fin-prose-size)!important}
+ #fpaper.fin-local-heading .fh,#fpaper.fin-local-heading .fh *,#fpaper.fin-local-heading .fto,#fpaper.fin-local-heading .fto *{font-size:var(--fin-header-size)!important}
+ #fpaper.fin-local-subject .fsub,#fpaper.fin-local-subject .fsub *{font-size:var(--fin-subject-size)!important;white-space:normal!important;overflow-wrap:anywhere}
+ #fpaper.fin-local-table-head table.c th{font-size:var(--fin-table-head-size)!important}
+ #fpaper.fin-local-table-items table.c tr:not(.t) td,#fpaper.fin-local-table-items table.c tr:not(.t) td *{font-size:var(--fin-table-items-size)!important}`;document.head.append(style);
+ let point;
+ for(const [id,text] of controls){const row=document.createElement('div');row.className='row';const label=document.createElement('label');label.htmlFor=id;label.textContent=text;const input=document.createElement('input');input.id=id;input.type='number';input.min='8';input.max='22';input.step='.5';input.style.minWidth='0';label.style.flex='0 0 55%';row.append(label,input);point?.after(row);if(!point)($('ffsize')?.closest('.row')||panel.firstElementChild).after(row);point=row;input.addEventListener('input',apply)}
+ function apply(){
+  const size=id=>{const v=$(id)?.value;return v&&+v>=8&&+v<=22?v+'pt':''};
+  const head=size('ff_header_pt'), prose=size('ff_open_pt'), subject=size('ff_subject_pt');
+  paper.classList.toggle('fin-local-subject',!!subject);paper.style.setProperty('--fin-subject-size',subject);
+  for(const [k,id] of [['table-head','ff_table_head_pt'],['table-items','ff_table_items_pt']]){const v=size(id);paper.classList.toggle('fin-local-'+k,!!v);paper.style.setProperty('--fin-'+k+'-size',v)}
+  if(typeof paper._finTidyHeaders==='function')paper._finTidyHeaders();
+  paper.classList.toggle('fin-local-heading',!!head);paper.style.setProperty('--fin-header-size',head);paper.style.setProperty('--fin-prose-size',prose);
+  const body=$('fbody');if(!body)return;
+  const lead=body.querySelector(':scope > .fsub');let el=lead?.nextElementSibling;
+  const openingCount=(paper.querySelector('#fbody')?.querySelector(':scope > .fsub')&&document.getElementById('fnat')?.value==='kw'&&document.getElementById('fg_mode')?.value==='retire'&&document.getElementById('fg_prior_on')?.checked)?3:1;
+  for(let i=0;i<=openingCount&&el?.classList.contains('fb')&&!el.classList.contains('fwords');i++,el=el.nextElementSibling)el.classList.toggle('fin-local-prose',!!prose);
+ }
+ const key='eos_fin_print_default_v1';
+ const formatIds=['ffont','ffsize','ffindr','ffindl','ffcw_b','ffcw_t','fftb','ffhh','fffh',...controls.map(([id])=>id)];
+ function saved(){try{const o=JSON.parse(localStorage.getItem(key)||'null');return o&&typeof o==='object'&&!Array.isArray(o)?o:null}catch{return null}}
+ const save=document.createElement('button'), restore=document.createElement('button'), status=document.createElement('div');
+ for(const b of [save,restore])b.type='button';save.textContent='حفظ التنسيق كافتراضي';restore.textContent='استعادة التنسيق الافتراضي';save.id='ff_save_default';restore.id='ff_use_default';status.className='note';status.setAttribute('role','status');panel.append(save,restore,status);
+ function use(){const d=saved();if(!d)return false;for(const id of formatIds)if(typeof d[id]==='string')$(id).value=d[id];window.fmtSet();apply();return true}
+ save.onclick=()=>{try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(formatIds.map(id=>[id,$(id).value]))));status.textContent='تم حفظ التنسيق الافتراضي في هذا المتصفح.'}catch{status.textContent='تعذر حفظ التنسيق الافتراضي.'}};
+ restore.onclick=()=>{status.textContent=use()?'تمت استعادة التنسيق الافتراضي.':'لا يوجد تنسيق افتراضي محفوظ.'};
+ const load=FIN.loadData;FIN.loadData=function(d){if(d)for(const [id] of controls)$(id).value=d.full?.ctl?.[id]??'';const result=load.apply(this,arguments);apply();return result};
+ new MutationObserver(apply).observe(paper,{childList:true});window.addEventListener('beforeprint',apply);if(location.hash==='#/fin')use();apply();
+ const show=FIN.show;let entered=location.hash==='#/fin';window.addEventListener('hashchange',()=>{if(location.hash!=='#/fin')entered=false});FIN.show=function(){if(!entered){entered=true;if(!window.RECCUR)use()}return show.apply(this,arguments)};
 });
