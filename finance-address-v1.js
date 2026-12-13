@@ -485,3 +485,21 @@ document.addEventListener('DOMContentLoaded',()=>{
  const orig=window.render;window.render=function(){const result=orig.apply(this,arguments);sync();return result};
  sync();
 });
+
+// Use the same support salary options for every service-end date. The salary input and formula stay unchanged.
+document.addEventListener('DOMContentLoaded',()=>{
+ const get=id=>document.getElementById(id), picker=get('eos_salary_step'), salary=get('sal');
+ if(!picker||!salary)return;
+ const cutoff=Date.UTC(2006,8,1), render=window.render;
+ function sync(){
+  if(get('ecat').value!=='sup'||!(parseD(get('end').value)?.d<cutoff))return;
+  const choices=window.eosBasicSalarySteps(get('rank').value), key=choices.join(',');
+  if(picker.dataset.steps!==key){picker.replaceChildren(new Option('— يدوي —',''),...choices.map(v=>new Option(v,v)));picker.dataset.steps=key}
+  picker.hidden=!choices.length;
+  const value=salary.value;
+  picker.value=value!==''&&choices.includes(String(Number(value)))?String(Number(value)):'';
+  salary.hidden=!!picker.value&&!picker.hidden;
+ }
+ window.render=function(){const result=render.apply(this,arguments);sync();return result};
+ sync();
+});
