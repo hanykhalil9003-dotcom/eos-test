@@ -298,3 +298,25 @@ window.FinanceOpeningPreview();
 })();
 
 });
+
+// Keep each printed Finance date with its preposition at narrow manual widths.
+document.addEventListener('DOMContentLoaded',()=>{
+ const paper=document.getElementById('fpaper');if(!paper)return;
+ const style=document.createElement('style');
+ style.textContent='#fpaper table.c th .fp-date-pair{display:inline-block;white-space:nowrap;overflow-wrap:normal}';
+ document.head.append(style);
+ const dates=/\s*(?:<br\s*\/?\s*>\s*)?(من|حتى)(?:\s|&nbsp;)*(<span class="nw">([0-9٠-٩۰-۹]{1,2}\s*\/\s*[0-9٠-٩۰-۹]{1,2}\s*\/\s*[0-9٠-٩۰-۹]{2,4})\s*<\/span>)/g;
+ function pairDates(){
+  paper.querySelectorAll('table.c th').forEach(th=>{
+   if(!th.querySelector('.fp-date-pair')){
+    const html=th.innerHTML, replacement=html.replace(dates,(_,lead,span,date)=>(lead==='حتى'?'<br>':' ')+`<span class="fp-date-pair nw">${lead}&nbsp;<bdi dir="ltr">${date}</bdi></span>`);
+    if(replacement!==html)th.innerHTML=replacement;
+   }
+   const css=getComputedStyle(th), room=th.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-1;
+   if(room>0)th.querySelectorAll('.fp-date-pair').forEach(unit=>{unit.style.fontSize='';for(let size=10;unit.offsetWidth>room&&size>5;){size-=.25;unit.style.fontSize=size+'pt'}});
+  });
+ }
+ const observer=new MutationObserver(()=>{observer.disconnect();try{pairDates()}finally{observer.observe(paper,{childList:true,subtree:true})}});
+ pairDates();observer.observe(paper,{childList:true,subtree:true});
+ window.addEventListener('resize',pairDates);window.addEventListener('beforeprint',pairDates);
+});
