@@ -439,3 +439,24 @@ document.addEventListener('DOMContentLoaded',()=>{
  const done=get('esdone');if(done){const old=done.onclick;done.onclick=function(){if(isLec()&&legacy())return window.recNew();return old?.apply(this,arguments)}}
  sync();
 });
+
+// ===== قائمة خطوات المرتب الأساسي لنماذج صرف المكافأة (هيئة تدريس ومساندة حاليون) مع إبقاء الإدخال اليدوي؛ فترة ما قبل 1/9/2006 ونموذج المحاضرين كما هما دون تغيير =====
+document.addEventListener('DOMContentLoaded',()=>{
+ const get=id=>document.getElementById(id), salary=get('sal'), cat=get('ecat');
+ if(!salary||!cat||get('eos_salary_step'))return;
+ // Preserve existing salary input IDs and numeric values for old records, formulas and printing.
+ window.eosBasicSalarySteps=function(rank){const key=n=>String(n).replaceAll('"','');const r=(window.FIN?.RANKS||[]).find(x=>key(x.name)===key(rank));const a=r?.L?.basic;if(!a)return [];return Array.from({length:Math.floor((a[1]-a[0])/a[2])+1},(_,i)=>String(a[0]+i*a[2]));};
+ const pdate=t=>{const m=String(t||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?Date.UTC(+m[3],+m[2]-1,+m[1]):null};
+ const picker=document.createElement('select');picker.id='eos_salary_step';picker.setAttribute('aria-label','خطوة الراتب الأساسي');salary.insertAdjacentElement('beforebegin',picker);
+ function salaryPickerSync(){
+  const c=cat.value;if(c==='lec'){picker.hidden=true;return}
+  const r=get('rank')?.value||'';
+  const end=pdate(get('end')?.value),old=c==='fac'&&end&&end<Date.UTC(2006,8,1);
+  const choices=old?[]:window.eosBasicSalarySteps(r);
+  const key=choices.join(',');if(picker.dataset.steps!==key){picker.replaceChildren(new Option('— يدوي —',''),...choices.map(v=>new Option(v,v)));picker.dataset.steps=key}
+  picker.hidden=!choices.length;const value=salary.value;picker.value=value!==''&&choices.includes(String(Number(value)))?String(Number(value)):'';salary.hidden=!!picker.value&&!picker.hidden;
+ }
+ picker.addEventListener('change',()=>{salary.value=picker.value;salary.dispatchEvent(new Event('input',{bubbles:true}));if(!picker.value)salary.focus()});
+ const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);try{salaryPickerSync()}catch(e){}return o};
+ salaryPickerSync();
+});
