@@ -209,3 +209,34 @@ const originalLoad=FIN.loadData;FIN.loadData=function(d){const r=originalLoad.ap
 const initial=read(localStorage,key), draft=read(localStorage,'app_draft_v1');
 if(initial&&(!draft||draft.kind!=='fin'||!draft.fin))apply(initial);
 })();
+
+/* Finance letter: optional Word-style Justify for the body paragraphs. */
+(()=>{
+'use strict';
+const $=x=>document.getElementById(x), size=$('ffsize');if(!size||!window.FIN||$('ffjust'))return;
+const row=size.closest('.row');if(!row)return;
+row.insertAdjacentHTML('afterend','<label class="row" style="flex-wrap:wrap"><span>ضبط سطور الفقرات</span><select id="ffjust"><option value="">بدون ضبط (أصلي)</option><option value="justify">Justify - ضبط من الجانبين</option></select></label>');
+const css=document.createElement('style');css.id='finance-justify-css';document.head.append(css);
+const sel=$('ffjust');
+// The final two children of the letter are its closing lines; preserve them.
+const SEL='#fpaper #fbody > :is(p.fb,div.fb):not(:nth-last-child(-n+2),.fwords,[style*="text-align"])';
+const RULES={'':'','justify':SEL+'{text-align:justify;text-align-last:right;text-justify:inter-word}'};
+function sync(){css.textContent=RULES[sel.value]||''}
+sel.addEventListener('change',()=>{sync();window.FIN.r()});
+const apply0=window.fmtApply;window.fmtApply=function(){const r=apply0&&apply0.apply(this,arguments);sync();return r};
+const key='eos_fin_layout_default_v1';
+const read=()=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}};
+const okVal=v=>Object.prototype.hasOwnProperty.call(RULES,v)?v:'';
+const saveB=$('fin-layout-save'),resetB=$('fin-layout-reset');
+if(saveB){const old=saveB.onclick;saveB.onclick=function(){const r=old&&old.apply(this,arguments);try{const d=read()||{};d.ffjust=sel.value;localStorage.setItem(key,JSON.stringify(d))}catch(e){}return r}}
+if(resetB){const old=resetB.onclick;resetB.onclick=function(){const r=old&&old.apply(this,arguments);sel.value='';sync();window.FIN.r();return r}}
+const draft=(()=>{try{return JSON.parse(localStorage.getItem('app_draft_v1')||'null')}catch(e){return null}})();
+const load0=window.FIN.loadData;
+window.FIN.loadData=function(data){
+ if(data)sel.value=okVal(data.full?.ctl?.ffjust);
+ return load0.apply(this,arguments);
+};
+const saved=read();
+if(saved&&typeof saved.ffjust==='string'&&(!draft||draft.kind!=='fin'||!draft.fin))sel.value=okVal(saved.ffjust);
+sync();
+})();
