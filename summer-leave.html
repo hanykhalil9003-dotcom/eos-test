@@ -3,6 +3,7 @@
 .date-grid,.date-grid fieldset>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.date-grid fieldset{min-inline-size:0;margin:0;border:1px solid var(--line);border-radius:9px;padding:3px 9px 8px}.date-grid legend{font-size:14px;font-weight:700;padding:0 4px}.date-grid label{gap:2px}.date-grid input{direction:ltr}#dateError:empty{margin:0}#monthNotice{margin-top:10px;color:#8c5215}@media(max-width:880px){.date-grid{grid-template-columns:1fr}}
 
 #caseRow{margin-top:10px}
+.day-first{display:grid;grid-template-columns:minmax(0,1fr) 34px;position:relative;direction:ltr;gap:0}.day-first input.date-text{border-radius:8px 0 0 8px;padding-inline:5px;letter-spacing:-.02em;font-size:13px;direction:ltr;text-align:left}.day-first button.date-open{background:white;color:var(--ink);border:1px solid #94a9b4;border-left:0;border-radius:0 8px 8px 0;padding:0;min-height:44px;display:grid;place-items:center}.day-first .date-native{position:absolute;right:0;bottom:0;width:38px;opacity:0;pointer-events:none}.day-first .date-text[aria-invalid=true]{border-color:#9b2424}.day-first button.date-open svg{width:16px;height:16px}@media(max-width:365px){.date-grid fieldset>div{grid-template-columns:1fr}}
 </style></head><body><header class="nav"><div><a href="index.html">الرئيسية</a><span>جامعة الكويت · شئون الهيئة الأكاديمية</span></div></header><main>
 <header class="intro"><small id="yearLabel" hidden>العام الجامعي <bdi></bdi></small><h1>الإجازة الصيفية</h1><p>اختر الكلية والمسمى الوظيفي أولاً لمعرفة ما إذا كانت حسبة الإجازة الصيفية تنطبق.</p></header>
 <div class="work"><section class="flow"><div class="panel"><h2>الكلية والمسمى الوظيفي</h2><div class="pair"><label for="college">الكلية<select id="college"><option value="">اختر الكلية</option></select></label><label for="role">المسمى الوظيفي<select id="role"><option value="">اختر المسمى الوظيفي</option></select></label></div><label id="caseRow" for="case" hidden>الحالة<select id="case"><option value="">اختر الحالة</option><option value="continuing">مستمر في الخدمة طوال العام</option><option value="appointed-first">تعيين خلال الفصل الأول</option><option value="appointed-second">تعيين خلال الفصل الثاني</option><option value="left-first">ترك الخدمة خلال الفصل الأول</option><option value="left-second">ترك الخدمة خلال الفصل الثاني</option><option value="long-leave-first">إجازة طويلة خلال الفصل الأول</option><option value="long-leave-second">إجازة طويلة خلال الفصل الثاني</option></select></label><section id="identity" hidden><h3>بيانات الورقة النهائية</h3><div class="trio"><label>الاسم<input id="empName" maxlength="100" autocomplete="off"></label><label>الرقم الوظيفي<input id="empNumber" maxlength="30" autocomplete="off"></label><label>مركز العمل<input id="empCenter" maxlength="100" autocomplete="off"></label></div></section><section id="dateBox" hidden><h3>تواريخ التقويم</h3><p class="hint">تُملأ التواريخ حسب الكلية والمسمى الوظيفي. يمكنك تعديل أي تاريخ لهذه الورقة، من دون حفظه بعد إغلاق الصفحة.</p><div class="date-grid">
@@ -63,10 +64,26 @@ const terms=p=>[['الفصل الأول',p.first],['إجازة منتصف الع
 let active=null,lastSlots='',classification='select';
 const dateIds=['fStart','fEnd','midStart','midEnd','sStart','sEnd','summerStart','summerEnd'];
 const dateErrors={order:'راجع ترتيب الفترات: نهاية كل فترة لا تسبق بدايتها، والفترات لا تتداخل.',year:'أدخل فصلين ضمن سنة دراسية واحدة، وإجازة صيفية في سنة انتهاء الفصل الثاني.',break:'اجعل إجازة منتصف العام تغطّي كامل الفترة بين الفصلين حتى تتطابق الحسبة مع أيام الدراسة.',date:'أكمل تواريخ الفترات الأربع لعرض الحسبة.'};
+function bindDayFirst(input){
+ if(input.classList.contains('date-native'))return;
+ const label=input.closest('label'), title=label.textContent.trim(), wrap=document.createElement('span');wrap.className='day-first';
+ const text=document.createElement('input');text.className='date-text';text.type='text';text.dir='ltr';text.autocomplete='off';text.placeholder='DD/MM/YYYY';text.setAttribute('aria-label',title+'، يوم / شهر / سنة');
+ const open=document.createElement('button');open.className='date-open';open.type='button';open.setAttribute('aria-label','فتح التقويم: '+title);open.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>';
+ input.classList.add('date-native');input.tabIndex=-1;input.setAttribute('aria-hidden','true');
+ input.replaceWith(wrap);wrap.append(text,open,input);label.removeAttribute('for');
+ const sync=()=>{text.value=input.value?date(input.value):'';text.removeAttribute('aria-invalid');};
+ input.syncDayFirst=sync;sync();
+ const normalized=t=>Array.from(t.trim(),c=>{const n=c.codePointAt(0);return n>=0x660&&n<=0x669?String(n-0x660):n>=0x6f0&&n<=0x6f9?String(n-0x6f0):c;}).join('');
+ const update=()=>{const raw=normalized(text.value);const m=raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);let iso='';if(m)try{iso=[m[3],m[2].padStart(2,'0'),m[1].padStart(2,'0')].join('-');read(iso);}catch{iso='';} const changed=input.value!==iso;input.value=iso;text.setAttribute('aria-invalid',String(!!raw&&!iso));if(changed)input.dispatchEvent(new Event('input',{bubbles:true}));};
+ text.addEventListener('input',ev=>{ev.stopPropagation();update();});text.addEventListener('blur',()=>{if(input.value)sync();});
+ input.addEventListener('input',()=>{if(document.activeElement!==text)sync();});input.addEventListener('change',sync);
+ open.addEventListener('click',ev=>{ev.preventDefault();try{if(typeof input.showPicker==='function'){input.showPicker();return;}}catch{}text.focus();});
+}
 function setup(){
  classification=classify(colleges[college.value],role.value);const base=Object.hasOwn(presets,classification)?presets[classification]:null;$('caseRow').hidden=!base;$('dateBox').hidden=!base;choice.value='';months.replaceChildren();lastSlots='';$('leaveDays').value='';$('monthNotice').hidden=true;
  if(base)dateIds.forEach((id,i)=>$(id).value=[...base.first,...base.mid,...base.second,...base.summer][i]);
  else dateIds.forEach(id=>$(id).value='');
+ dateIds.forEach(id=>$(id).syncDayFirst?.());
  refreshCalendar();
 }
 function refreshCalendar(){
@@ -103,5 +120,6 @@ function render(){
  button.disabled=false;
 }
 college.addEventListener('change',setup);role.addEventListener('change',setup);choice.addEventListener('change',render);document.addEventListener('input',x=>{if(dateIds.includes(x.target.id))refreshCalendar();else if(x.target instanceof HTMLInputElement)render()});button.addEventListener('click',()=>{if(!button.disabled){paper.hidden=false;window.print();paper.hidden=true;}});
+document.querySelectorAll('input[type=date]').forEach(bindDayFirst);
 setup();
 </script></body></html>
