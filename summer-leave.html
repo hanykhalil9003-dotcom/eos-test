@@ -73,8 +73,13 @@ function bindDayFirst(input){
  const sync=()=>{text.value=input.value?date(input.value):'';text.removeAttribute('aria-invalid');};
  input.syncDayFirst=sync;sync();
  const normalized=t=>Array.from(t.trim(),c=>{const n=c.codePointAt(0);return n>=0x660&&n<=0x669?String(n-0x660):n>=0x6f0&&n<=0x6f9?String(n-0x6f0):c;}).join('');
- const update=()=>{const raw=normalized(text.value);const m=raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);let iso='';if(m)try{iso=[m[3],m[2].padStart(2,'0'),m[1].padStart(2,'0')].join('-');read(iso);}catch{iso='';} const changed=input.value!==iso;input.value=iso;text.setAttribute('aria-invalid',String(!!raw&&!iso));if(changed||input.id==='serviceDate'||input.closest('#leaveRanges'))input.dispatchEvent(new Event('input',{bubbles:true}));};
- text.addEventListener('input',ev=>{ev.stopPropagation();update();});text.addEventListener('blur',()=>{if(input.value)sync();});
+ const update=()=>{const raw=normalized(text.value);const m=raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);let iso='';if(m)try{iso=[m[3],m[2].padStart(2,'0'),m[1].padStart(2,'0')].join('-');read(iso);}catch{iso='';} const changed=input.value!==iso;input.value=iso;if(iso){const display=date(iso);if(text.value!==display){const start=text.selectionStart,end=text.selectionEnd,delta=display.length-text.value.length;text.value=display;if(start!==null&&end!==null)text.setSelectionRange(Math.max(0,start+delta),Math.max(0,end+delta));}}text.setAttribute('aria-invalid',String(!!raw&&!iso));if(changed||input.id==='serviceDate'||input.closest('#leaveRanges'))input.dispatchEvent(new Event('input',{bubbles:true}));};
+ text.addEventListener('input',ev=>{
+  ev.stopPropagation();
+  const before=text.value, folded=normalized(before);
+  if(before!==folded){const start=text.selectionStart,end=text.selectionEnd;const left=before.length-before.trimStart().length;text.value=folded;if(start!==null&&end!==null)text.setSelectionRange(Math.max(0,start-left),Math.max(0,end-left));}
+  update();
+ });text.addEventListener('blur',()=>{if(input.value)sync();});
  input.addEventListener('input',()=>{if(document.activeElement!==text)sync();});input.addEventListener('change',sync);
  open.addEventListener('click',ev=>{ev.preventDefault();try{if(typeof input.showPicker==='function'){input.showPicker();return;}}catch{}text.focus();});
 }
