@@ -16,3 +16,13 @@ body:has(.topbar+.wrap>.cards) .card .ico::before{display:inline-block;content:"
 body:has(.topbar+.wrap>.cards) .card+.card .ico{font-size:44px}
 body:has(.topbar+.wrap>.cards) .card+.card .ico::before{display:none}
 }
+/* The existing archive links move without rewriting its embedded index. */
+@media screen{
+body:has(.topbar .navrow){--eos-archive-nav:clamp(204px,19vw,262px);--eos-archive-gap:clamp(10px,1.4vw,20px)}
+.topbar .navrow{display:grid;gap:3px;direction:rtl;text-align:right;padding:10px;border:1px solid #d8e1eb;border-radius:15px;background:#fff;color:#162a48}
+.topbar .navrow .navbtn{border:0;border-radius:8px;display:flex;align-items:center;padding:8px 11px;min-height:44px;box-sizing:border-box;color:#162a48;background:#fff;text-align:right}
+.topbar .navrow .navbtn.active,.topbar .navrow a:hover{background:#eef3fa;color:#153d7c}
+@media(min-width:1024px){body:has(.topbar .navrow){box-sizing:border-box;padding-right:calc(var(--eos-archive-nav) + 2 * var(--eos-archive-gap))}.topbar .navrow{position:absolute;top:100%;right:calc(0px - var(--eos-archive-nav) - var(--eos-archive-gap));margin-top:12px;width:var(--eos-archive-nav);box-sizing:border-box;box-shadow:0 5px 18px #162a4816}.topbar .navrow::before{content:'أقسام الموقع';display:block;padding:5px 10px 8px;font-size:16px;font-weight:800}}
+@media(max-width:1023px){.topbar .navrow{max-width:325px;margin:9px 0 0 auto;padding:4px;grid-template-columns:1fr 1fr}.topbar .navrow .navbtn{font-size:12px}}
+}
+@media print{.topbar .navrow{display:none!important}}
