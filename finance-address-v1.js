@@ -249,7 +249,7 @@ const greeting='تهـديـكم إدارة شئـون الهيئة الاكاد
 const decisionLead='وبالإشارة الى قـرار';
 const issuers=['الأستاذة الدكتـورة / مدير الجامعة','الأستاذ الدكتور / مدير الجامعة','الأستاذ الدكتور / مدير الجامعة بالإنابة','الأستاذة الدكتورة / مدير الجامعة بالإنابة'];
 const card=document.createElement('section');card.id='opening-structure';card.className='noprint';
-card.innerHTML=`<h3>الفقرة الافتتاحية</h3><label>طريقة كتابة الفقرة<select id="fg_mode"><option value="">النص الحالي (تحرير يدوي)</option><option value="retire">فقرة القرار للكويتي (تلقائيًا)</option></select></label><p class="note" id="fg_scope" hidden>هذه الصياغة التلقائية للكويتي فقط. يُستخدم النص اليدوي لغير الكويتي.</p><div id="fg_fields" hidden><label>التحية (تظهر تلقائياً)<textarea id="fg_salute" rows="3" dir="rtl" maxlength="240"></textarea></label><p class="note">يمكن تعديل التحية لهذا الكتاب عند الحاجة.</p><p class="note">مقدمة القرار (تظهر تلقائياً): ${decisionLead}</p><label class="fg_check"><input id="fg_prior_on" type="checkbox"> الإشارة إلى كتاب سابق (اختياري)</label><div id="fg_prior_fields" hidden><p class="note">إلحاقاً الى كتابنا رقم (…) بتاريخ …</p><label>رقم الكتاب السابق<input id="fg_prior_no" type="text" dir="auto" maxlength="48"></label><label>تاريخ الكتاب السابق (يوم / شهر / سنة)<input id="fg_prior_date" type="text" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10"></label><label>النص بعد التاريخ<textarea id="fg_prior_text" dir="rtl" rows="3"></textarea></label></div><label>صفة مُصدر القرار<select id="fg_issuer">${issuers.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select></label><p class="note">رقم القرار وتواريخه وسبب انتهاء الخدمة في زر «تاريخ نهاية الخدمة».</p><p class="note" id="fg_summary" role="status"></p></div>`;
+card.innerHTML=`<h3>الفقرة الافتتاحية</h3><label>طريقة كتابة الفقرة<select id="fg_mode"><option value="retire">فقرة القرار للكويتي (تلقائيًا)</option><option value="">النص الحالي (تحرير يدوي)</option></select></label><p class="note" id="fg_scope" hidden>هذه الصياغة التلقائية للكويتي فقط. يُستخدم النص اليدوي لغير الكويتي.</p><div id="fg_fields" hidden><label>التحية (تظهر تلقائياً)<textarea id="fg_salute" rows="3" dir="rtl" maxlength="240"></textarea></label><p class="note">يمكن تعديل التحية لهذا الكتاب عند الحاجة.</p><p class="note">مقدمة القرار (تظهر تلقائياً): ${decisionLead}</p><label class="fg_check"><input id="fg_prior_on" type="checkbox"> الإشارة إلى كتاب سابق (اختياري)</label><div id="fg_prior_fields" hidden><p class="note">إلحاقاً الى كتابنا رقم (…) بتاريخ …</p><label>رقم الكتاب السابق<input id="fg_prior_no" type="text" dir="auto" maxlength="48"></label><label>تاريخ الكتاب السابق (يوم / شهر / سنة)<input id="fg_prior_date" type="text" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10"></label><label>النص بعد التاريخ<textarea id="fg_prior_text" dir="rtl" rows="3"></textarea></label></div><label>صفة مُصدر القرار<select id="fg_issuer">${issuers.map((v,i)=>`<option value="${i}">${v}</option>`).join('')}</select></label><p class="note">رقم القرار وتواريخه وسبب انتهاء الخدمة في زر «تاريخ نهاية الخدمة».</p><div id="fg_wording_shortcut" hidden><label>صيغة التاريخ الفعلي<select id="fg_date_style_shortcut"></select></label></div><p class="note" id="fg_summary" role="status"></p></div>`;
 const st=document.createElement('style');st.textContent='#opening-structure{padding:12px;border:1px solid #c9dbef;border-radius:10px;background:#f2f7ff;margin:8px 0 12px}#opening-structure h3{margin:0 0 8px;color:#163a65;font-size:16px}#opening-structure label{display:block}#opening-structure textarea,#opening-structure input,#opening-structure select{box-sizing:border-box;width:100%;max-width:100%;margin-top:4px}#opening-structure .fg_check{display:flex;gap:8px;align-items:center}#opening-structure .fg_check input{width:auto;margin:0}#fg_prior_fields{padding:8px;border:1px solid #d4e0ed;border-radius:8px;margin:6px 0 10px}#opening-structure p{margin:7px 0 0}@media print{#opening-structure{display:none!important}}';document.head.append(st);
 const originalLabel=g.previousElementSibling, editor=g.nextElementSibling;originalLabel.before(card);
 const endPanel=$('fpg_end');
@@ -257,18 +257,19 @@ const letterDetails=document.createElement('section');letterDetails.id='opening-
 letterDetails.innerHTML=`<h3>بيانات القرار للكتاب فقط</h3><p class="note" id="fg_end_scope" hidden>صياغة أسباب غير الكويتي غير مفعّلة في هذه المعاينة. النص اليدوي كما هو.</p><div id="fg_end_fields"><label>رقم قرار الجامعة<input id="fg_dec_no" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 9001" maxlength="24"></label><label>تاريخ صدور قرار الجامعة (يوم / شهر / سنة)<input id="fg_dec_date" type="text" dir="ltr" placeholder="dd/mm/yyyy" maxlength="10"></label><label>سبب انتهاء الخدمة للكتاب<select id="fg_reason"><option value="">اختر السبب عند عدم توفره من السجل</option><option value="retire">إحالة إلى التقاعد (اختيار في المعاينة)</option><option value="resign">استقالة</option><option value="age">بلوغ السن القانوني</option><option value="end">انتهاء خدمة</option></select></label><label id="fg_date_style_row" hidden>صيغة التاريخ الفعلي<select id="fg_date_style"><option value="">اختر الصيغة</option><option value="plain">اعتبارً من</option><option value="start">اعتباراُ من بداية يوم</option><option value="finish">اعتبارُ من نهاية يوم</option></select></label><label id="fg_print_effective_row" hidden>التاريخ الفعلي في نص الكتاب (يوم / شهر / سنة)<input id="fg_print_effective" type="text" dir="ltr" placeholder="dd/mm/yyyy" maxlength="14"></label><p class="note">يُراجع رقم القرار وتاريخ صدوره وسبب انتهاء الخدمة من قرار الجامعة. صيغة التاريخ الفعلي وتاريخه للكتابة فقط؛ لا يغيّران تواريخ الحسبة أو المبالغ.</p></div>`;
 if(endPanel){const calc=$('fend');const lab=calc.previousElementSibling;lab.htmlFor='fend';lab.textContent='تاريخ نهاية الخدمة (للحسبة)';endPanel.append(letterDetails);}else originalLabel.after(letterDetails);
 st.textContent+=' #opening-letter-details{padding:12px;border:1px solid #c9dbef;border-radius:10px;background:#f2f7ff;margin:12px 0 0}#opening-letter-details h3{margin:0 0 6px;color:#163a65;font-size:16px}#opening-letter-details input,#opening-letter-details select{box-sizing:border-box;width:100%;max-width:100%;margin-top:4px}#opening-letter-details [hidden]{display:none!important}@media print{#opening-letter-details{display:none!important}}';
+const wording=$('fg_date_style'), shortcut=$('fg_date_style_shortcut');shortcut.replaceChildren(...Array.from(wording.options,o=>o.cloneNode(true)));shortcut.addEventListener('change',()=>{wording.value=shortcut.value;wording.dispatchEvent(new Event('input',{bubbles:true}));});
 const titles={'دكتور':['الدكتور','المذكور','مستحقاته'],'دكتورة':['الدكتورة','المذكورة','مستحقاتها'],'الأستاذ الدكتور':['الأستاذ الدكتور','المذكور','مستحقاته'],'الأستاذة الدكتورة':['الأستاذة الدكتورة','المذكورة','مستحقاتها'],'السيد':['السيد','المذكور','مستحقاته'],'السيدة':['السيدة','المذكورة','مستحقاتها']};
 const id=['fg_mode','fg_dec_no','fg_dec_date','fg_salute','fg_prior_on','fg_prior_no','fg_prior_date','fg_prior_text','fg_issuer','fg_reason','fg_date_style','fg_print_effective'];
 const reasonByRecord=new Map([['استقالة ملتزمة','resign'],['بلوغ السن القانوني','age']]);
 $('fg_salute').value=greeting;
 function dateText(value){
- const raw=value.trim().replace(/\s*\/\s*/g,'/').replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632)); const hit=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw);
+ const raw=value.trim().replace(/\s*\/\s*/g,'/').replace(/[٠-٩۰-۹]/g,x=>String(x.charCodeAt(0)-(x.charCodeAt(0)>=1776?1776:1632))); const hit=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(raw);
  if(!hit)return ''; const [,d,m,y]=hit;const dt=new Date(Date.UTC(+y,+m-1,+d));
  return dt.getUTCFullYear()===+y&&dt.getUTCMonth()===+m-1&&dt.getUTCDate()===+d?`${+d}/${+m}/${y}`:'';
 }
-const printDate=d=>'\u2066'+d.replaceAll('/','/ ')+'م\u2069';
+const printDate=d=>{const [day,month,year]=d.split('/');return `${day} / ${month}/ ${year}م`};
 window.FinanceOpeningPreview=()=>{
- const kw=$('fnat').value==='kw';const requested=$('fg_mode').value==='retire', on=requested&&kw; $('fg_end_fields').hidden=!kw;$('fg_end_scope').hidden=kw; const selectedReason=$('fg_reason').value;$('fg_print_effective_row').hidden=!selectedReason;$('fg_date_style_row').hidden=!selectedReason; $('fg_scope').hidden=!requested||on; $('fg_fields').hidden=!on;$('fg_prior_fields').hidden=!$('fg_prior_on').checked;originalLabel.hidden=on;if(editor?.classList.contains('rtew'))editor.hidden=on;
+ const kw=$('fnat').value==='kw';const requested=$('fg_mode').value==='retire', on=requested&&kw; $('fg_end_fields').hidden=!kw;$('fg_end_scope').hidden=kw; const selectedReason=$('fg_reason').value;shortcut.value=wording.value;$('fg_wording_shortcut').hidden=!selectedReason;$('fg_print_effective_row').hidden=!selectedReason;$('fg_date_style_row').hidden=!selectedReason; $('fg_scope').hidden=!requested||on; $('fg_fields').hidden=!on;$('fg_prior_fields').hidden=!$('fg_prior_on').checked;originalLabel.hidden=on;if(editor?.classList.contains('rtew'))editor.hidden=on;
  if(!on)return null;
  const [a,b,c]=titles[$('ftitle').value]||['','',''];
  const female=b==='المذكورة', who=[a,b].filter(Boolean).join(' ');
@@ -280,8 +281,8 @@ window.FinanceOpeningPreview=()=>{
  const number=/^\d+$/.test(no)?no:'';
  const serviceDate=dateText($('fg_print_effective').value);
  const style=$('fg_date_style').value;
- const form={plain:['اعتباراً من ','$1/ $2/ $3'],start:['اعتباراُ من بداية يوم ','$1/ $2/ $3'],finish:['اعتبارُ من نهاية يوم ','$1/ $2/ $3']}[style];
- const effectiveLead=form?form[0]+(serviceDate?'\u2066'+serviceDate.replace(/^(\d+)\/(\d+)\/(\d+)$/,form[1])+'م\u2069':'تاريخ نهاية الخدمة'):'[صيغة التاريخ الفعلي]';
+ const form={plain:'اعتباراً من ',start:'اعتباراُ من بداية يوم ',finish:'اعتبارُ من نهاية يوم '}[style];
+ const effectiveLead=form?form+(serviceDate?printDate(serviceDate):'تاريخ نهاية الخدمة'):'[صيغة التاريخ الفعلي]';
  const subject=who ? ({retire:`إحالة ${who} إلى التقاعد`,resign:`قبول استقالة ${who}`,end:`انتهاء خدمات ${who}`,age:`انتهاء خدمات ${who}`}[reason]||'لم يُحدد سبب انتهاء الخدمة لهذه الصياغة') : 'لم يُحدد لقب الموظف';
  const tail=reason&&who?` ${effectiveLead}${reason==='age'?` لبلوغ${female?'ها':'ه'} السن القانوني لإنتهاء الخدمة`:''}، وتسوية ${c} وفقاً للقوانين واللوائح.`:'';
  $('fg_summary').textContent=`اللقب: ${a||'لم يُدخل بعد'} · التاريخ في الكتاب: ${serviceDate||'لم يُدخل بعد'}`;
@@ -293,7 +294,7 @@ window.FinanceOpeningPreview=()=>{
 };
 for(const k of id)$(k).addEventListener('input',()=>FIN.r());
 const loadSource=FIN.load;FIN.load=function(recordId){const src=recAll().find(x=>x.id===recordId&&['eos','sup','lec'].includes(x.form||'eos'));if(src){const nat=String(src.data?.nat||'').trim().normalize('NFKC').replace(/[\u064B-\u065F\u0640]/g,'');$('fg_reason').value=/^(?:كويتي(?:ة)?|الكويت)$/.test(nat)?(reasonByRecord.get(src.data?.reason)||''):'';}return loadSource.apply(this,arguments);};
-const load=FIN.loadData;FIN.loadData=function(data){if(data)for(const k of id){const v=data?.full?.ctl?.[k];if(k==='fg_prior_on')$(k).checked=v===true;else $(k).value=v||(k==='fg_salute'?greeting:k==='fg_issuer'?'0':'');}const r=load.apply(this,arguments);window.FinanceOpeningPreview();return r;};
+const load=FIN.loadData;FIN.loadData=function(data){if(data)for(const k of id){const v=data?.full?.ctl?.[k];if(k==='fg_prior_on')$(k).checked=v===true;else $(k).value=v??(k==='fg_salute'?greeting:k==='fg_issuer'?'0':'');}const r=load.apply(this,arguments);window.FinanceOpeningPreview();return r;};
 window.FinanceOpeningPreview();
 })();
 
@@ -303,7 +304,7 @@ window.FinanceOpeningPreview();
 document.addEventListener('DOMContentLoaded',()=>{
  const paper=document.getElementById('fpaper');if(!paper)return;
  const style=document.createElement('style');
- style.textContent='#fpaper .fp-date-pair{display:inline-block;white-space:nowrap;overflow-wrap:normal}#fpaper .fp-opening-date{display:inline-block;white-space:nowrap;unicode-bidi:isolate;direction:ltr}';
+ style.textContent='#fpaper .fp-date-pair{display:inline-block;white-space:nowrap;overflow-wrap:normal}#fpaper .fp-opening-date{display:inline-flex;flex-flow:row nowrap;gap:0;white-space:nowrap;unicode-bidi:isolate;direction:ltr;vertical-align:baseline}#fpaper .fp-opening-date>bdi{white-space:pre;unicode-bidi:isolate}';
  document.head.append(style);
  const d='[0-9٠-٩۰-۹]';
  const full=`${d}{1,2}\\s*/\\s*${d}{1,2}\\s*/\\s*${d}{2,4}`;
@@ -338,7 +339,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(dt.getUTCFullYear()!==n(m[3])||dt.getUTCMonth()!==n(m[2])-1||dt.getUTCDate()!==n(m[1]))continue;
     const next=date.nextSibling;
     if(next?.nodeType===3&&/^\s*م(?=\s|[،,.;؛\u2069]|$)/.test(next.data))next.data=next.data.replace(/^\s*م(?=\s|[،,.;؛\u2069]|$)/,'');
-    date.classList.add('fp-opening-date');date.textContent=`${m[1]}/ ${m[2]}/ ${m[3]}م`;
+    date.classList.add('fp-opening-date');date.dir='ltr';
+    const numeric=document.createElement('bdi'),suffix=document.createElement('bdi');numeric.dir='ltr';suffix.dir='rtl';numeric.textContent=`${m[1]} / ${m[2]}/ ${m[3]}`;suffix.textContent='م';date.replaceChildren(numeric,suffix);
     if(m[4])date.after(document.createTextNode(m[4]));
    }
   }
