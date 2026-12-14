@@ -63,3 +63,5 @@ function toggle(open){panel.hidden=!open;gear.setAttribute('aria-expanded',Strin
 gear.onclick=()=>toggle(panel.hidden);close.onclick=()=>toggle(false);panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
 apply();
 })();
+
+(()=>{const local=document.currentScript;if(!local)return;const s=document.createElement("script");s.src=new URL("eos-outer-nav-v1.js",local.src).href;document.head.append(s)})();
