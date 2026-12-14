@@ -555,3 +555,21 @@ document.addEventListener('DOMContentLoaded',()=>{
  function queue(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;apply()});}
  const observer=new MutationObserver(queue);observer.observe(paper,{childList:true,subtree:true,characterData:true});new ResizeObserver(queue).observe(paper);window.addEventListener('resize',queue);document.fonts?.ready.then(queue);const print=matchMedia('print');print.addEventListener('change',apply);window.addEventListener('beforeprint',apply);window.addEventListener('afterprint',queue);queue();
 });
+
+// Optional per-letter room for a handwritten signature above the Finance subject.
+document.addEventListener('DOMContentLoaded',()=>{
+ const $=id=>document.getElementById(id),paper=$('fpaper'),line=$('fdaj')?.closest('.row');
+ if(!paper||!line||!window.FIN)return;
+ const row=document.createElement('div');row.className='row noprint';row.style.cssText='flex-wrap:wrap;gap:6px';
+ const label=document.createElement('label');label.htmlFor='ff_signature_gap';label.textContent='مساحة التوقيع فوق الموضوع (مم)';
+ const input=document.createElement('input');input.type='number';input.id=label.htmlFor;input.min='0';input.max='50';input.step='5';input.value='0';input.style.cssText='width:70px;min-width:0;flex:0 0 70px';
+ const more=document.createElement('button'),reset=document.createElement('button');more.type=reset.type='button';more.textContent='+ زيادة المسافة';reset.textContent='بدون زيادة';
+ row.append(label,input,more,reset);line.after(row);
+ const mm=()=>Math.min(50,Math.max(0,Number(input.value)||0));
+ const apply=()=>{const subject=paper.querySelector('#fbody > .fsub');if(!subject)return;const value=mm();if(value)subject.style.paddingBlockStart=value+'mm';else subject.style.removeProperty('padding-block-start');};
+ function change(){apply();window.FIN.sd();}
+ input.addEventListener('input',change);input.addEventListener('change',()=>{input.value=String(mm());change()});
+ for(const [button,next] of [[more,()=>Math.min(50,mm()+5)],[reset,()=>0]])button.addEventListener('click',()=>{input.value=String(next());input.dispatchEvent(new Event('input',{bubbles:true}));});
+ const load=FIN.loadData;FIN.loadData=function(data){if(data)input.value=String(Math.min(50,Math.max(0,Number(data.full?.ctl?.[input.id])||0)));const result=load.apply(this,arguments);apply();return result;};
+ new MutationObserver(apply).observe(paper,{subtree:true,childList:true});window.addEventListener('beforeprint',apply);apply();
+});
