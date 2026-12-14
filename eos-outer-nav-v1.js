@@ -4,7 +4,7 @@ const routes={
  'calculator.html':['#top .topnav','#top'],
  'info.html':['.topbar .topnav','.topbar']
 };
-const links=[['index.html','الرئيسية'],['calculator.html#/','حاسبة مكافأة نهاية الخدمة'],['calculator.html#/recs','السجلات المحفوظة'],['info.html','ابحث عن معلومة'],['archive.html','الأرشيف'],['forms.html','النماذج'],['scan.html','ماسح المستندات']];
+const links=[['index.html','الرئيسية'],['calculator.html#/','حاسبة مكافأة نهاية الخدمة'],['calculator.html#/recs','السجلات المحفوظة'],['info.html','ابحث عن معلومة'],['archive.html','الأرشيف'],['forms-directory.html','النماذج'],['scan.html','ماسح المستندات']];
 function start(){
  if(!Object.hasOwn(routes,path)||document.getElementById('eos-outer-nav'))return;
  const [oldSel,headSel]=routes[path], old=document.querySelector(oldSel), head=document.querySelector(headSel);if(!head||!old)return;
