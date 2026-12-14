@@ -26,3 +26,21 @@ body:has(.topbar .navrow){--eos-archive-nav:clamp(204px,19vw,262px);--eos-archiv
 @media(max-width:1023px){.topbar .navrow{max-width:325px;margin:9px 0 0 auto;padding:4px;grid-template-columns:1fr 1fr}.topbar .navrow .navbtn{font-size:12px}}
 }
 @media print{.topbar .navrow{display:none!important}}
+
+/* One right rail across the public section landing pages. */
+@media screen {
+:root{--eos-rail-width:clamp(232px,18.5vw,278px);--eos-rail-gutter:var(--site-gutter,clamp(12px,2vw,28px))}
+body.eos-outer-active{--eos-side-width:var(--eos-rail-width);--eos-side-gap:var(--eos-rail-gutter)}
+}
+@media screen and (min-width:1024px) and (any-pointer:none),screen and (min-width:1024px) and (pointer:fine){
+html body:has(#sidenav) .topbar+.wrap.home-menu-grid{max-width:none;width:100%;margin-inline:auto;grid-template-columns:var(--eos-rail-width) minmax(0,1fr);column-gap:var(--eos-rail-gutter);padding-inline:var(--eos-rail-gutter)}
+body:has(.topbar .navrow){padding-right:0}
+body:has(.topbar .navrow) .topbar .navrow{right:var(--eos-rail-gutter);width:var(--eos-rail-width);margin-top:14px}
+body:has(.topbar .navrow) .topbar+.wrap{width:calc(100% - var(--eos-rail-width) - var(--eos-rail-gutter));margin-left:0;margin-right:auto;padding-inline:var(--eos-rail-gutter)}
+body:has(.topbar .navrow) .topbar+.wrap>.stats{margin-top:0}
+}
+@media screen and (pointer:coarse) and (min-width:1024px){
+body:has(.topbar .navrow){padding-right:0}
+body:has(.topbar .navrow) .topbar .navrow{position:static;max-width:330px;margin:12px 0 0 auto;grid-template-columns:1fr 1fr}
+body:has(.topbar .navrow) .topbar .navrow::before{display:none}
+}
