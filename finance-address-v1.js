@@ -305,7 +305,26 @@ document.addEventListener('DOMContentLoaded',()=>{
  const paper=document.getElementById('fpaper');if(!paper)return;
  const style=document.createElement('style');
  style.textContent='#fpaper .fp-date-pair{display:inline-block;white-space:nowrap;overflow-wrap:normal}#fpaper .fp-opening-date{display:inline-flex;flex-flow:row nowrap;gap:0;white-space:nowrap;unicode-bidi:isolate;direction:rtl;vertical-align:baseline}#fpaper .fp-opening-date>bdi{white-space:pre;unicode-bidi:isolate}';
+ style.textContent+=`#fpaper table.c th.fp-description-heading{text-align:center!important;position:relative}#fpaper .fp-descr-word,#fpaper .fp-descr-measure{display:inline-block;white-space:nowrap;overflow-wrap:normal;word-break:normal;direction:rtl;unicode-bidi:isolate}#fpaper .fp-descr-measure{position:absolute;visibility:hidden;pointer-events:none;inset-inline-start:0}`;
  document.head.append(style);
+ let descrHeader;
+ const headerResize=new ResizeObserver(()=>tidyHeaders());
+ function fitDescription(th){
+  const word=th.querySelector('.fp-descr-word'), probe=th.querySelector('.fp-descr-measure');if(!word||!probe)return;
+  if(descrHeader!==th){headerResize.disconnect();descrHeader=th;headerResize.observe(th);}
+  const css=getComputedStyle(th), room=th.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-2;
+  if(room<=0)return;
+  const text=n=>'البي'+'ـ'.repeat(n)+'ان';
+  const fits=n=>{probe.firstChild.data=text(n);return probe.offsetWidth<=room;};
+  let lo=0,hi=1;
+  while(hi<512&&fits(hi)){lo=hi;hi*=2;}
+  while(hi-lo>1){const mid=(hi+lo)>>1;if(fits(mid))lo=mid;else hi=mid;}
+  const fitted=text(lo);if(word.firstChild.data!==fitted)word.firstChild.data=fitted;
+  probe.firstChild.data='البيان';
+ }
+ document.fonts?.ready.then(()=>tidyHeaders());
+ document.fonts?.addEventListener('loadingdone',tidyHeaders);
+ matchMedia('print').addEventListener('change',tidyHeaders);
  const d='[0-9٠-٩۰-۹]';
  const full=`${d}{1,2}\\s*/\\s*${d}{1,2}\\s*/\\s*${d}{2,4}`;
  const dates=new RegExp(`(?:<br\\s*/?\\s*>|^|(?<=[\\s;>]))(من|إلى|الى|إلي|الي|حتى|وحتى|وإلى|والى)(?:\\s|&nbsp;)*<span class="nw">(${full})(\\s*م)?\\s*</span>`,'g');
@@ -315,11 +334,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   paper.querySelectorAll('table.c th').forEach(th=>{
    if(!th.dataset.fpDates){
     th.dataset.fpDates='1';
-    if(th.classList.contains('l')&&/^البيـ+ان$/.test(th.textContent.trim())){th.innerHTML='<span class="fp-date-pair nw">البيان</span>';}
+    if(th.classList.contains('l')&&/^البيـ*ان$/.test(th.textContent.trim())){
+     th.classList.add('fp-description-heading');
+     th.setAttribute('aria-label','البيان');
+     th.innerHTML='<span class="fp-descr-word" aria-hidden="true">البيان</span><span class="fp-descr-measure" aria-hidden="true">البيان</span>';
+    }
     let html=th.innerHTML.replace(dates,(_,lead,date,sfx)=>(lead==='من'?'':'<br>')+unit(lead,date+(sfx||'')));
     html=html.replace(academic,(_,y)=>`<span class="fp-date-pair nw">عن العام الجامعي</span> <bdi class="fp-date-pair nw" dir="ltr">${y}</bdi>`);
     if(html!==th.innerHTML)th.innerHTML=html;
    }
+   if(th.classList.contains('fp-description-heading')){fitDescription(th);return;}
    const css=getComputedStyle(th), room=th.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-1;
    if(room>0)th.querySelectorAll('.fp-date-pair').forEach(el=>{el.style.fontSize='';for(let size=parseFloat(css.fontSize)*.75;el.offsetWidth>room&&size>5;){size-=.25;el.style.fontSize=size+'pt'}});
   });
