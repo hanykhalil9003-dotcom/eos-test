@@ -505,3 +505,28 @@ document.addEventListener('DOMContentLoaded',()=>{
  window.render=function(){const result=render.apply(this,arguments);sync();return result};
  sync();
 });
+
+/* Suppress commas at visual line edges in the Finance output only. */
+document.addEventListener('DOMContentLoaded',()=>{
+ const paper=document.getElementById('fpaper');if(!paper)return;
+ const style=document.createElement('style');style.textContent='#fpaper .finance-edge-comma{visibility:hidden!important}';document.head.append(style);
+ let frame=0;
+ const isComma=c=>c==='،'||c===',';
+ function measure(root){
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let text;
+  while((text=walker.nextNode()))if(text.parentElement&&!text.parentElement.closest('.finance-comma,script,style'))nodes.push(text);
+  for(const node of nodes){if(!/[،,]/.test(node.data))continue;const f=document.createDocumentFragment();for(const chunk of node.data.split(/([،,])/)){if(!chunk)continue;if(isComma(chunk)){const mark=document.createElement('span');mark.className='finance-comma';mark.textContent=chunk;f.append(mark)}else f.append(document.createTextNode(chunk));}node.replaceWith(f)}
+  const commas=[...root.querySelectorAll('.finance-comma')];if(!commas.length)return;
+  const lines=[];const range=document.createRange();const scan=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  function lineFor(rect){const y=(rect.top+rect.bottom)/2;return lines.find(l=>Math.abs(l.y-y)<Math.max(3,rect.height*.27))||lines[lines.push({y,left:Infinity,right:-Infinity,commas:[]})-1]}
+  while((text=scan.nextNode())){
+   const parent=text.parentElement;if(!parent)continue;
+   if(parent.classList.contains('finance-comma')){const r=parent.getBoundingClientRect();if(r.width&&r.height)lineFor(r).commas.push([parent,r]);continue;}
+   for(const m of text.data.matchAll(/\S+/gu)){range.setStart(text,m.index);range.setEnd(text,m.index+m[0].length);for(const r of range.getClientRects()){if(!r.height||!r.width)continue;const l=lineFor(r);l.left=Math.min(l.left,r.left);l.right=Math.max(l.right,r.right);}}
+  }
+  for(const l of lines)for(const [mark,r] of l.commas)mark.classList.toggle('finance-edge-comma',!(l.left<r.left-.25&&l.right>r.right+.25));
+ }
+ function apply(){observer.disconnect();try{for(const root of paper.querySelectorAll('#fbody > .fb:not(.fsub):not(.fwords),#fbody > .fa'))measure(root)}finally{observer.observe(paper,{childList:true,subtree:true,characterData:true});}}
+ function queue(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;apply()});}
+ const observer=new MutationObserver(queue);observer.observe(paper,{childList:true,subtree:true,characterData:true});new ResizeObserver(queue).observe(paper);window.addEventListener('resize',queue);document.fonts?.ready.then(queue);const print=matchMedia('print');print.addEventListener('change',apply);window.addEventListener('beforeprint',apply);window.addEventListener('afterprint',queue);queue();
+});
