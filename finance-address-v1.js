@@ -312,7 +312,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  function fitDescription(th){
   const word=th.querySelector('.fp-descr-word'), probe=th.querySelector('.fp-descr-measure');if(!word||!probe)return;
   if(descrHeader!==th){headerResize.disconnect();descrHeader=th;headerResize.observe(th);}
-  const css=getComputedStyle(th), room=th.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-2;
+  const css=getComputedStyle(th), innerWidth=th.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+  // Keep visible space on both sides instead of filling the description cell.
+  const room=innerWidth*0.72-2;
   if(room<=0)return;
   const text=n=>'البي'+'ـ'.repeat(n)+'ان';
   const fits=n=>{probe.firstChild.data=text(n);return probe.offsetWidth<=room;};
