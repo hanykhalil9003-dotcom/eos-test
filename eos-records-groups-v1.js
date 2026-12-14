@@ -44,3 +44,4 @@ function draw(){
 }
 APP.home=draw;search.addEventListener('input',draw);draw();
 })();
+(()=>{const local=document.currentScript;if(!local)return;const s=document.createElement('script');s.src=new URL('eos-outer-nav-v1.js',local.src).href;document.head.append(s)})();
