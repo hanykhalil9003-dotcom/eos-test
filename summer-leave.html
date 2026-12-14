@@ -2,16 +2,16 @@
 #identity,#dateBox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}#identity h3,#dateBox h3{font-size:16px;margin:0}#identity .trio{margin-top:8px}#dateBox .hint{margin-bottom:8px}#dateError:not(:empty){color:#9b2424;margin:6px 0 0}
 .date-grid,.date-grid fieldset>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.date-grid fieldset{min-inline-size:0;margin:0;border:1px solid var(--line);border-radius:9px;padding:3px 9px 8px}.date-grid legend{font-size:14px;font-weight:700;padding:0 4px}.date-grid label{gap:2px}.date-grid input{direction:ltr}#dateError:empty{margin:0}#monthNotice{margin-top:10px;color:#8c5215}@media(max-width:880px){.date-grid{grid-template-columns:1fr}}
 
-#caseRow{margin-top:10px}#serviceDateBox{margin-top:12px}#serviceDateBox .day-first{max-width:300px}#serviceDateBox .hint{margin-bottom:0}#dateBox:not([open]) > :not(summary){display:none}#dateBox summary{font-weight:700;cursor:pointer;padding:6px 0;color:var(--brand)}.calendar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.calendar-action{width:auto;margin:4px 0}#cancelCalendar{background:#edf2f1;color:var(--ink)}#calendarEditor{margin-top:8px}
+#leaveRangeBox{margin-top:12px}#leaveRangeBox h3{margin:0;font-size:16px}#leaveRangeError:not(:empty){color:#9b2424}#leaveRanges fieldset{margin:8px 0;min-inline-size:0;border:1px solid var(--line);border-radius:9px;padding:6px 9px}#leaveRanges .pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}#leaveRanges button.calendar-action{background:#edf2f1;color:var(--ink)}#caseRow{margin-top:10px}#serviceDateBox{margin-top:12px}#serviceDateBox .day-first{max-width:300px}#serviceDateBox .hint{margin-bottom:0}#dateBox:not([open]) > :not(summary){display:none}#dateBox summary{font-weight:700;cursor:pointer;padding:6px 0;color:var(--brand)}.calendar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.calendar-action{width:auto;margin:4px 0}#cancelCalendar{background:#edf2f1;color:var(--ink)}#calendarEditor{margin-top:8px}
 .day-first{display:grid;grid-template-columns:minmax(0,1fr) 34px;position:relative;direction:ltr;gap:0}.day-first input.date-text{border-radius:8px 0 0 8px;padding-inline:5px;letter-spacing:-.02em;font-size:13px;direction:ltr;text-align:left}.day-first button.date-open{background:white;color:var(--ink);border:1px solid #94a9b4;border-left:0;border-radius:0 8px 8px 0;padding:0;min-height:44px;display:grid;place-items:center}.day-first .date-native{position:absolute;right:0;bottom:0;width:38px;opacity:0;pointer-events:none}.day-first .date-text[aria-invalid=true]{border-color:#9b2424}.day-first button.date-open svg{width:16px;height:16px}@media(max-width:365px){.date-grid fieldset>div{grid-template-columns:1fr}}
 </style></head><body><header class="nav"><div><a href="index.html">الرئيسية</a><span>جامعة الكويت · شئون الهيئة الأكاديمية</span></div></header><main>
 <header class="intro"><small id="yearLabel" hidden>العام الجامعي <bdi></bdi></small><h1>الإجازة الصيفية</h1><p>اختر الكلية والمسمى الوظيفي أولاً لمعرفة ما إذا كانت حسبة الإجازة الصيفية تنطبق.</p></header>
-<div class="work"><section class="flow"><div class="panel"><h2>الكلية والمسمى الوظيفي</h2><div class="pair"><label for="college">الكلية<select id="college"><option value="">اختر الكلية</option></select></label><label for="role">المسمى الوظيفي<select id="role"><option value="">اختر المسمى الوظيفي</option></select></label></div><label id="caseRow" for="case" hidden>الحالة<select id="case"><option value="">اختر الحالة</option><option value="continuing">مستمر في الخدمة طوال العام</option><option value="appointed-first">تعيين خلال الفصل الأول</option><option value="appointed-second">تعيين خلال الفصل الثاني</option><option value="left-first">ترك الخدمة خلال الفصل الأول</option><option value="left-second">ترك الخدمة خلال الفصل الثاني</option><option value="long-leave-first">إجازة طويلة خلال الفصل الأول</option><option value="long-leave-second">إجازة طويلة خلال الفصل الثاني</option></select></label><section id="identity" hidden><h3>بيانات الورقة النهائية</h3><div class="trio"><label>الاسم<input id="empName" maxlength="100" autocomplete="off"></label><label>الرقم الوظيفي<input id="empNumber" maxlength="30" autocomplete="off"></label><label>مركز العمل<input id="empCenter" maxlength="100" autocomplete="off"></label></div></section><details id="dateBox" hidden><summary>إعدادات التقويم السنوي</summary><p class="hint">التواريخ المقررة تؤثر على الحسبة. لا تعدّلها إلا عند الحاجة. أي تعديل هنا يخص هذه الصفحة فقط ولا يُحفظ بعد إغلاقها.</p><button type="button" id="editCalendar" class="calendar-action">تعديل التواريخ</button><div id="calendarEditor" hidden><div class="date-grid">
+<div class="work"><section class="flow"><div class="panel"><h2>الكلية والمسمى الوظيفي</h2><div class="pair"><label for="college">الكلية<select id="college"><option value="">اختر الكلية</option></select></label><label for="role">المسمى الوظيفي<select id="role"><option value="">اختر المسمى الوظيفي</option></select></label></div><label id="caseRow" for="case" hidden>الحالة<select id="case"><option value="">اختر الحالة</option><option value="continuing">مستمر في الخدمة طوال العام</option><option value="appointed-first">تعيين خلال الفصل الأول</option><option value="appointed-second">تعيين خلال الفصل الثاني</option><option value="left-first">ترك الخدمة خلال الفصل الأول</option><option value="left-second">ترك الخدمة خلال الفصل الثاني</option><option value="long-leave">إجازة طويلة خلال السنة الدراسية</option></select></label><section id="identity" hidden><h3>بيانات الورقة النهائية</h3><div class="trio"><label>الاسم<input id="empName" maxlength="100" autocomplete="off"></label><label>الرقم الوظيفي<input id="empNumber" maxlength="30" autocomplete="off"></label><label>مركز العمل<input id="empCenter" maxlength="100" autocomplete="off"></label></div></section><details id="dateBox" hidden><summary>إعدادات التقويم السنوي</summary><p class="hint">التواريخ المقررة تؤثر على الحسبة. لا تعدّلها إلا عند الحاجة. أي تعديل هنا يخص هذه الصفحة فقط ولا يُحفظ بعد إغلاقها.</p><button type="button" id="editCalendar" class="calendar-action">تعديل التواريخ</button><div id="calendarEditor" hidden><div class="date-grid">
 <fieldset><legend>الفصل الأول</legend><div><label>البداية<input id="fStart" type="date"></label><label>النهاية<input id="fEnd" type="date"></label></div></fieldset>
 <fieldset><legend>إجازة منتصف العام</legend><div><label>البداية<input id="midStart" type="date"></label><label>النهاية<input id="midEnd" type="date"></label></div></fieldset>
 <fieldset><legend>الفصل الثاني</legend><div><label>البداية<input id="sStart" type="date"></label><label>النهاية<input id="sEnd" type="date"></label></div></fieldset>
 <fieldset><legend>الإجازة الصيفية</legend><div><label>البداية<input id="summerStart" type="date"></label><label>النهاية<input id="summerEnd" type="date"></label></div></fieldset>
-</div><p id="dateError" role="status"></p><div class="calendar-actions"><button type="button" id="applyCalendar" class="calendar-action">تطبيق على هذه الصفحة</button><button type="button" id="cancelCalendar" class="calendar-action">إلغاء</button></div></div><div id="calendar"></div></details><div id="serviceDateBox" hidden><label><span id="serviceDateLabel">تاريخ الخدمة</span><input id="serviceDate" type="date"></label><p class="hint">يُحتسب يوم التعيين أو آخر يوم في الخدمة ضمن أيام المزاولة. أدخل تاريخاً يقع في الفصل الذي اخترته.</p></div></div>
+</div><p id="dateError" role="status"></p><div class="calendar-actions"><button type="button" id="applyCalendar" class="calendar-action">تطبيق على هذه الصفحة</button><button type="button" id="cancelCalendar" class="calendar-action">إلغاء</button></div></div><div id="calendar"></div></details><div id="serviceDateBox" hidden><label><span id="serviceDateLabel">تاريخ الخدمة</span><input id="serviceDate" type="date"></label><p class="hint">يُحتسب يوم التعيين أو آخر يوم في الخدمة ضمن أيام المزاولة. أدخل تاريخاً يقع في الفصل الذي اخترته.</p></div><section id="leaveRangeBox" hidden><h3>فترات الإجازة الطويلة</h3><p class="hint">أدخل بداية ونهاية كل إجازة طويلة تريد خصمها. يُخصم كامل ما يقع منها في أيام الدراسة، بما فيها الويك إند والعطلات، ولا تُخصم إجازة منتصف العام مرة أخرى.</p><div id="leaveRanges"></div><button id="addLeaveRange" type="button" class="calendar-action">إضافة فترة إجازة</button><p id="leaveRangeError" role="status"></p></section></div>
 </section>
 <aside class="panel result"><h2>الاستحقاق</h2><div id="result" role="status"></div><button id="print" type="button" disabled>طباعة الورقة النهائية</button></aside></div>
 <article id="paper" hidden></article></main><script>// Workbook 2026/2027 constants, transcribed from the two print areas.
@@ -73,13 +73,13 @@ function bindDayFirst(input){
  const sync=()=>{text.value=input.value?date(input.value):'';text.removeAttribute('aria-invalid');};
  input.syncDayFirst=sync;sync();
  const normalized=t=>Array.from(t.trim(),c=>{const n=c.codePointAt(0);return n>=0x660&&n<=0x669?String(n-0x660):n>=0x6f0&&n<=0x6f9?String(n-0x6f0):c;}).join('');
- const update=()=>{const raw=normalized(text.value);const m=raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);let iso='';if(m)try{iso=[m[3],m[2].padStart(2,'0'),m[1].padStart(2,'0')].join('-');read(iso);}catch{iso='';} const changed=input.value!==iso;input.value=iso;text.setAttribute('aria-invalid',String(!!raw&&!iso));if(changed||input.id==='serviceDate')input.dispatchEvent(new Event('input',{bubbles:true}));};
+ const update=()=>{const raw=normalized(text.value);const m=raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);let iso='';if(m)try{iso=[m[3],m[2].padStart(2,'0'),m[1].padStart(2,'0')].join('-');read(iso);}catch{iso='';} const changed=input.value!==iso;input.value=iso;text.setAttribute('aria-invalid',String(!!raw&&!iso));if(changed||input.id==='serviceDate'||input.closest('#leaveRanges'))input.dispatchEvent(new Event('input',{bubbles:true}));};
  text.addEventListener('input',ev=>{ev.stopPropagation();update();});text.addEventListener('blur',()=>{if(input.value)sync();});
  input.addEventListener('input',()=>{if(document.activeElement!==text)sync();});input.addEventListener('change',sync);
  open.addEventListener('click',ev=>{ev.preventDefault();try{if(typeof input.showPicker==='function'){input.showPicker();return;}}catch{}text.focus();});
 }
 function setup(){
- classification=classify(colleges[college.value],role.value);const base=Object.hasOwn(presets,classification)?presets[classification]:null;$('caseRow').hidden=!base;$('dateBox').hidden=!base;choice.value='';resetServiceDate();
+ classification=classify(colleges[college.value],role.value);const base=Object.hasOwn(presets,classification)?presets[classification]:null;$('caseRow').hidden=!base;$('dateBox').hidden=!base;choice.value='';resetServiceDate();resetLeaveRanges();
  appliedCalendar=base?[...base.first,...base.mid,...base.second,...base.summer]:[];
  $('dateBox').open=false;closeCalendarEditor();refreshCalendar();
 }
@@ -95,18 +95,45 @@ function refreshCalendar(){
  calendar.hidden=!active;calendar.innerHTML=active?[["صافي أيام الدراسة",active.calendarDays-active.midDays],["إجازة منتصف العام",active.midDays],["الإجازة الصيفية",active.summerDays]].map(([label,days])=>`<div><strong>${label}</strong><span><bdi>${days}</bdi> يوم</span></div>`).join(''):'';
  const y=$('yearLabel');y.hidden=!active;y.querySelector('bdi').textContent=active?.academicYear||'';render();
 }
+function addLeaveRange(){
+ const row=document.createElement('fieldset');row.innerHTML='<legend></legend><div class="pair"><label>بداية الإجازة<input type="date"></label><label>نهاية الإجازة<input type="date"></label></div><button type="button" class="calendar-action">إزالة الفترة</button>';
+ $('leaveRanges').append(row);row.querySelectorAll('input').forEach(bindDayFirst);row.querySelector('button.calendar-action').onclick=()=>{row.remove();if(!$('leaveRanges').childElementCount)addLeaveRange();relabelLeaveRanges();render();};relabelLeaveRanges();return row;
+}
+function relabelLeaveRanges(){[...$('leaveRanges').children].forEach((row,i)=>{row.querySelector('legend').textContent='الفترة '+(i+1);row.querySelector('button.calendar-action').setAttribute('aria-label','إزالة الفترة '+(i+1));});}
+function resetLeaveRanges(){ $('leaveRanges').replaceChildren();$('leaveRangeError').textContent=''; }
+$('addLeaveRange').onclick=()=>{const row=addLeaveRange();row.querySelector('.date-text').focus();render();};
+function readLeaveRanges(p){
+ const ranges=[];
+ for(const [i,row] of [...$('leaveRanges').children].entries()){
+  const [start,end]=[...row.querySelectorAll('input.date-native')].map(e=>e.value);
+  const any=[...row.querySelectorAll('input.date-text')].some(e=>e.value.trim());
+  if(!any)continue;
+  if(!start||!end)return {error:`أدخل تاريخ بداية ونهاية صحيحين للفترة ${i+1}.`};
+  if(end<start)return {error:`تاريخ نهاية الفترة ${i+1} يسبق تاريخ بدايتها.`};
+  if(!p.slots.some(slot=>slot.dates.some(d=>start<=d&&d<=end)))return {error:`الفترة ${i+1} لا تتقاطع مع أيام الدراسة. راجع التاريخين.`};
+  ranges.push([start,end]);
+ }
+ return {ranges};
+}
 function resetServiceDate(){const input=$('serviceDate');input.value='';input.syncDayFirst?.();}
 function serviceContext(kind){const m=/^(appointed|left)-(first|second)$/.exec(kind);return m?{appointed:m[1]==='appointed',term:m[2]}:null;}
 function render(){
- const c=colleges[college.value],p=active,kind=choice.value,continuing=kind==='continuing',leave=kind.startsWith('long-leave-');
- const service=serviceContext(kind);$('serviceDateBox').hidden=!p||!service;$('identity').hidden=!p||!kind;button.disabled=true;paper.hidden=true;paper.replaceChildren();
+ const c=colleges[college.value],p=active,kind=choice.value,continuing=kind==='continuing',leave=kind==='long-leave';
+ const service=serviceContext(kind);$('serviceDateBox').hidden=!p||!service;$('leaveRangeBox').hidden=!p||!leave;$('identity').hidden=!p||!kind;button.disabled=true;paper.hidden=true;paper.replaceChildren();
  const say=s=>{$('result').textContent=s};
  if(classification==='regular'){say('الإجازة اعتيادية لهذا المسمى في هذه الكلية. لا توجد حسبة إجازة صيفية.');return;}
  if(classification==='select'){say('اختر الكلية والمسمى الوظيفي.');return;}
  if(!p||!kind){say(!p?'راجع تواريخ التقويم أولاً.':'اختر الحالة لعرض الاستحقاق.');return;}
- if(leave){say('الحساب بالتواريخ لحالات الإجازة الطويلة لم يُفعّل بعد. لا تظهر نتيجة لهذه الحالة حتى تُعتمد طريقة الخصم.');return;}
  let days,percent,serviceNote='';
- if(continuing){days=String(p.summerDays);percent='100%';}else if(service){
+ if(continuing){days=String(p.summerDays);percent='100%';}else if(leave){
+  if(!$('leaveRanges').childElementCount)addLeaveRange();
+  const {ranges,error}=readLeaveRanges(p);$('leaveRangeError').textContent=error||'';
+  if(error){say('راجع فترات الإجازة لحساب الاستحقاق.');return;}
+  if(!ranges.length){say('أدخل فترة إجازة واحدة على الأقل لحساب الاستحقاق.');return;}
+  const r=calculate(p,p.slots.map(slot=>slot.dates.filter(d=>!ranges.some(([start,end])=>start<=d&&d<=end)).length));days=r.printedDays;percent=r.printedPercent;
+  const deducted=r.netDays-r.actualDays;
+  serviceNote=`<p>أيام المزاولة المحتسبة: <bdi>${r.actualDays}</bdi> · أيام الإجازة المخصومة: <bdi>${deducted}</bdi></p><ul class="calendar-print">${ranges.map((range,i)=>`<li><strong>فترة الإجازة ${i+1}:</strong> ${span(range)}</li>`).join('')}</ul>`;
+ }else if(service){
   const input=$('serviceDate'), label=service.appointed?'تاريخ التعيين':'آخر يوم في الخدمة', text=$('serviceDateBox').querySelector('.date-text'), picker=$('serviceDateBox').querySelector('.date-open');
   $('serviceDateLabel').textContent=label;text.setAttribute('aria-label',label+'، يوم / شهر / سنة');picker.setAttribute('aria-label','فتح التقويم: '+label);
   if(!input.value){say(text.value.trim()?'أدخل تاريخاً صحيحاً بصيغة يوم / شهر / سنة.':'أدخل '+label+' لحساب الاستحقاق.');return;}
@@ -118,7 +145,7 @@ function render(){
  paper.innerHTML=`<header><h2>استحقاق الإجازة الصيفية</h2><p>العام الجامعي <bdi>${p.academicYear}</bdi> · ${e(c.name)} · ${e(roles[role.value])}</p>${serviceNote}</header><dl class="ident"><div><dt>الاسم</dt><dd>${e($('empName').value)}</dd></div><div><dt>الرقم الوظيفي</dt><dd><bdi>${e($('empNumber').value)}</bdi></dd></div><div><dt>مركز العمل</dt><dd>${e($('empCenter').value)}</dd></div></dl><div class="verdict"><span>أيام الإجازة الصيفية المستحقة</span><strong><bdi>${days}</bdi> يوم</strong><span>نسبة الاستحقاق <bdi>${percent}</bdi>${continuing?' · إجازة كاملة دون حسبة نسبية':''}</span></div><ul class="calendar-print">${terms(p).map(([label,d])=>`<li><strong>${label}:</strong> ${span(d)}</li>`).join('')}</ul>`;
  button.disabled=false;
 }
-college.addEventListener('change',setup);role.addEventListener('change',setup);choice.addEventListener('change',()=>{resetServiceDate();render();});document.addEventListener('input',x=>{if(dateIds.includes(x.target.id))$('dateError').textContent='';else if(x.target instanceof HTMLInputElement)render()});button.addEventListener('click',()=>{if(!button.disabled){paper.hidden=false;window.print();paper.hidden=true;}});
+college.addEventListener('change',setup);role.addEventListener('change',setup);choice.addEventListener('change',()=>{resetServiceDate();resetLeaveRanges();render();});document.addEventListener('input',x=>{if(dateIds.includes(x.target.id))$('dateError').textContent='';else if(x.target instanceof HTMLInputElement)render()});button.addEventListener('click',()=>{if(!button.disabled){paper.hidden=false;window.print();paper.hidden=true;}});
 document.querySelectorAll('input[type=date]').forEach(bindDayFirst);
 setup();
 </script></body></html>
