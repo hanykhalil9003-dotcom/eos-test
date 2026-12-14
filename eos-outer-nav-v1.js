@@ -2,13 +2,7 @@
 const path=location.pathname.split('/').pop()||'index.html';
 const routes={
  'calculator.html':['#top .topnav','#top'],
- 'info.html':['.topbar .topnav','.topbar'],
- '5-info_arc2.html':['.topbar .topnav','.topbar'],
- '6-info_law2.html':['.topbar .topnav','.topbar'],
- '1-arch_new6.html':['.topbar .navrow','.topbar'],
- 'scan.html':['body>header>a[href="archive.html"]','body>header'],
- 'forms.html':['.topbar .topnav','.topbar'],
- 'summer-leave.html':['body>header.nav a','body>header.nav']
+ 'info.html':['.topbar .topnav','.topbar']
 };
 const links=[['index.html','الرئيسية'],['calculator.html#/','حاسبة مكافأة نهاية الخدمة'],['calculator.html#/recs','السجلات المحفوظة'],['info.html','ابحث عن معلومة'],['archive.html','الأرشيف'],['forms.html','النماذج'],['scan.html','ماسح المستندات']];
 function start(){
@@ -50,12 +44,12 @@ function start(){
  document.body.append(nav,dlg);head.insertAdjacentElement('afterend',trigger);
  trigger.addEventListener('click',()=>{dlg.showModal();trigger.setAttribute('aria-expanded','true')});close.addEventListener('click',()=>dlg.close());dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}});
  dlg.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');if(trigger.getClientRects().length)trigger.focus()});
- function sync(){const h=location.hash, outer=path==='calculator.html'?!h||h==='#'||h==='#/'||h==='#/recs':path==='forms.html'?h!=='#/khulu':true;
+ function sync(){const h=location.hash, outer=path!=='calculator.html'||!h||h==='#'||h==='#/';
  document.body.classList.toggle('eos-outer-active',outer);if(!outer&&dlg.open)dlg.close();
  if(path==='calculator.html'){const duplicate=head.querySelector('button[onclick="APP.go(\'\')"]:not(#navback)');if(duplicate)duplicate.style.display=outer?"none":""}
  let accent='';try{accent=localStorage.getItem('eos_ui_accent_v1')||''}catch{}document.body.style.setProperty('--eos-side-accent',/^#[0-9a-f]{6}$/i.test(accent)?accent:'#153d7c');
- const key=path==='calculator.html'?`calculator.html${h==='#/recs'?h:'#/'}`:path==='1-arch_new6.html'?'archive.html':path==='summer-leave.html'?'forms.html':path==='5-info_arc2.html'||path==='6-info_law2.html'?'info.html':path;
- for(const a of [nav,dlg].flatMap(n=>Array.from(n.querySelectorAll('a'))))a.getAttribute('href')===key?a.setAttribute('aria-current',path==='summer-leave.html'||path==='5-info_arc2.html'||path==='6-info_law2.html'?'location':'page'):a.removeAttribute('aria-current');
+ const key=path==='calculator.html'?'calculator.html#/':path;
+ for(const a of [nav,dlg].flatMap(n=>Array.from(n.querySelectorAll('a'))))a.getAttribute('href')===key?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
  const r=head.getBoundingClientRect();document.body.style.setProperty('--eos-side-top',`${Math.min(Math.max(r.bottom+12,12),Math.max(12,innerHeight-350))}px`);
  }
  window.addEventListener('hashchange',sync);window.addEventListener('pageshow',sync);window.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',()=>{if(matchMedia('(min-width:1024px) and (any-pointer:none), (min-width:1024px) and (pointer:fine)').matches&&dlg.open)dlg.close();sync()});document.addEventListener('change',e=>{if(e.target.id==='eos-look-accent')setTimeout(sync,0)});new ResizeObserver(sync).observe(head);sync();
