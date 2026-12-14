@@ -8,6 +8,8 @@ const links=[['index.html','الرئيسية'],['calculator.html#/','حاسبة 
 function start(){
  if(!Object.hasOwn(routes,path)||document.getElementById('eos-outer-nav'))return;
  const [oldSel,headSel]=routes[path], old=document.querySelector(oldSel), head=document.querySelector(headSel);if(!head||!old)return;
+ // Route the original menu (including calculator subpages) to the same Forms directory as the outer menu.
+ for(const link of old.querySelectorAll('a[href="forms.html"]'))link.setAttribute('href','forms-directory.html');
  const style=document.createElement('style');style.textContent=`
  #eos-outer-nav,#eos-outer-trigger,#eos-outer-drawer{display:none}
  @media screen{
